@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="How FindIt Campus handles accounts, campus reports, photos, private messages and location data.">
+  <title>Privacy policy · FindIt Campus</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header><nav aria-label="Policy navigation"><a class="brand" href="/">FindIt Campus</a><a href="/delete-account/">Account &amp; data deletion</a></nav></header>
+<main>
+  <h1>Privacy policy</h1>
+  <p class="meta">Effective 17 November 2026 · Android package: com.findit.campus</p>
+  <p>FindIt Campus (also listed as FindItCampus) helps students report lost or found belongings, search campus reports and coordinate returns. This policy applies to the Android app and its Firebase services, operated by Ruthwik Kakumani.</p>
+  <div class="callout"><strong>Privacy contact</strong><br>For questions or account and data-deletion requests, email <a href="mailto:ruthwikkakumani08@gmail.com">ruthwikkakumani08@gmail.com</a>.</div>
+
+  <h2>Information we handle</h2>
+  <ul>
+    <li><strong>Accounts:</strong> your name, email, selected college or campus, account identifiers and sign-in information. Firebase Authentication handles email/password or Google sign-in. Local accounts store a salted password hash on your device rather than a readable password.</li>
+    <li><strong>Reports:</strong> item titles, descriptions, categories, photos, selected campus places or coordinates, photo clues, report status and creation/update times.</li>
+    <li><strong>Conversations:</strong> messages, shared photos, handover checks, meeting details and any phone number or location you choose to send.</li>
+    <li><strong>Location:</strong> coordinates, accuracy and timestamps when you use location features. Optional walking trails are stored locally on your device.</li>
+    <li><strong>Notifications and operation:</strong> an installation identifier, Firebase push token, account/device associations and operational diagnostic information. Google/Firebase services may process network and device information, including IP addresses, to operate and protect their services.</li>
+  </ul>
+
+  <h2>How information is used</h2>
+  <p>We use this information to sign you in, show relevant campus reports, synchronize reports and conversations across devices, help compare item clues, deliver notifications and arrange returns. Operational information supports troubleshooting and service security. This release does not include an advertising SDK or an app analytics SDK.</p>
+
+  <h2>Who can see what you share</h2>
+  <p>Your report details, report photos and tagged report locations are visible to signed-in accounts that select the same campus. Your display name and campus are also used to identify you to other users. Campus selection is self-reported; the app does not verify college membership.</p>
+  <p>Conversations, chat photos, optional phone numbers and meeting locations are limited by app access rules to the conversation participants. They are not end-to-end encrypted. The app operator and service providers can access stored information as needed to administer the service. Recipients can copy or retain information you share.</p>
+  <p>Firebase Authentication, Cloud Firestore, Cloud Storage, Cloud Messaging and Cloud Functions provide account, storage, synchronization and notification services. Google Maps and Google location services support maps and location features. Opening external walking directions sends the selected coordinates to the map service you open. These providers may process information on servers outside your country.</p>
+  <p>Read the <a href="https://policies.google.com/privacy">Google Privacy Policy</a> and <a href="https://firebase.google.com/support/privacy">Firebase privacy information</a> for details about these services.</p>
+
+  <h2>Camera, photos and on-device AI</h2>
+  <p>Camera access is requested when you take a photo. The Android photo picker lets you choose individual photos. Text recognition and image-label suggestions use on-device Google ML Kit models; FindIt does not send photos to an OpenAI or Gemini service for analysis.</p>
+  <p>Posting a report or sending a photo in a conversation uploads that content to Firebase when cloud synchronization is enabled. Recognized text or clues can become part of a report or message if you choose to use them. Private verification answers remain on the device unless you share them yourself. AI clues do not prove ownership; both people must review the evidence before returning an item.</p>
+
+  <h2>Location controls</h2>
+  <p>Location permission is optional. You can select a campus place without using GPS. Report locations are shared on the campus board, so choose an appropriate public place.</p>
+  <p>Meeting-location sharing starts only when you choose it in a conversation. Live sharing runs while that conversation is open for up to 15 minutes, and stops when you tap Stop or leave the conversation. Previously sent locations remain in chat history. FindIt does not request background location permission. Local walking trails can be cleared in the app.</p>
+  <p>You can revoke camera, location and notification permissions in Android settings. Phone sharing is optional and does not require access to your contacts.</p>
+
+  <h2>Storage, security and retention</h2>
+  <p>Room and app preferences keep local account, report, conversation and walking-trail data so features can work offline. Cloud-enabled information is also stored in Firebase. Cloud access rules restrict campus reports and participant conversations, and service connections use encrypted transport. Android device backup may include eligible local app data according to your device settings.</p>
+  <p>There is currently no automatic expiry period for cloud accounts, reports or conversations. Logging out stops the session; it does not erase saved data. Removing a report hides it from the board but may leave the stored report record and uploaded photo in Firebase. Clearing app storage removes the local copy and does not delete cloud data.</p>
+  <p>To request deletion of your account or stored data, follow the <a href="/delete-account/">account and data-deletion instructions</a>. Requests are handled manually after verifying account ownership. We will explain any information that must be retained for a legal requirement or an unresolved abuse/security issue. Copies retained independently by another user are outside FindIt's control.</p>
+
+  <h2>Your choices and questions</h2>
+  <p>You choose which details to post and which photos, phone numbers and locations to send. Avoid posting identification numbers or private addresses. Contact <a href="mailto:ruthwikkakumani08@gmail.com">ruthwikkakumani08@gmail.com</a> to request access, correction or deletion of your information, or to ask about this policy.</p>
+  <p>FindIt is intended for college communities. If information was provided without the account holder's permission, contact us to request its removal.</p>
+  <p>Policy updates will be published on this page with a revised effective date.</p>
+</main>
+<footer>FindIt Campus · <a href="/delete-account/">Account &amp; data deletion</a></footer>
+</body>
+</html>

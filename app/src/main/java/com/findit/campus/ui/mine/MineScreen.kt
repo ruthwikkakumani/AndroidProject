@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.findit.campus.R
 import com.findit.campus.model.ItemStatus
@@ -44,6 +45,15 @@ fun MineScreen(state: MineUiState, onOpen: (Long) -> Unit, accountName: String =
     var recovery by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val feedback = LocalFeedback.current
+    val privacyPolicyUrl = stringResource(R.string.privacy_policy_url)
+    val accountDeletionUrl = stringResource(R.string.account_deletion_url)
+    val privacyLinkUnavailable = stringResource(R.string.privacy_link_unavailable)
+    val openPrivacyPage: (String) -> Unit = { url ->
+        val uri = Uri.parse(url)
+        if (runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }.isFailure) {
+            feedback(privacyLinkUnavailable)
+        }
+    }
     val visible = state.items.filter { (it.status == ItemStatus.REUNITED) == returned }
     ReadingPane(modifier) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp, 16.dp, 20.dp, 100.dp),
@@ -128,6 +138,10 @@ fun MineScreen(state: MineUiState, onOpen: (Long) -> Unit, accountName: String =
                     if (runCatching { context.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))) }.isFailure) feedback("Open FindIt in Android app settings")
                 })
                 CampusAction(Icons.Outlined.DocumentScanner, "How AI helps", "Try photo clues; review the results yourself", { privacy = false; onScan() })
+                CampusAction(Icons.Outlined.Policy, stringResource(R.string.privacy_policy_title),
+                    stringResource(R.string.privacy_policy_summary), { openPrivacyPage(privacyPolicyUrl) })
+                CampusAction(Icons.Outlined.ManageAccounts, stringResource(R.string.account_deletion_title),
+                    stringResource(R.string.account_deletion_summary), { openPrivacyPage(accountDeletionUrl) })
             } else {
                 FormCard {
                     Avatar(accountName)

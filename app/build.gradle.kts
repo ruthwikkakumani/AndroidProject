@@ -47,8 +47,8 @@ android {
         applicationId = "com.findit.campus"
         minSdk = 26
         targetSdk = 37
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.0.1"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "MAPS_API_KEY", mapsApiKey.buildConfigLiteral())
         manifestPlaceholders["MAPS_API_KEY"] = mapsApiKey

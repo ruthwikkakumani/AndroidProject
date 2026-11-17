@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">FindIt Campus</string>
+    <string name="privacy_policy_url" translatable="false">https://findit-campus-privacy-528b8.web.app/</string>
+    <string name="account_deletion_url" translatable="false">https://findit-campus-privacy-528b8.web.app/delete-account/</string>
+    <string name="privacy_policy_title">Privacy policy</string>
+    <string name="privacy_policy_summary">Read how your information is used and stored</string>
+    <string name="account_deletion_title">Request account or data deletion</string>
+    <string name="account_deletion_summary">View the email request process and what is removed</string>
+    <string name="privacy_link_unavailable">A browser could not be opened. Try again with a browser installed.</string>
 </resources>
