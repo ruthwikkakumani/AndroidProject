@@ -228,8 +228,24 @@ private fun OwnershipSheet(state: ChatUiState, model: ChatActions, onConfirm: (S
     val peerChecked = if (mineOwner) thread.guestChecked else thread.ownerChecked
     val mineReturned = if (mineOwner) thread.ownerReturned else thread.guestReturned
     var questions by rememberSaveable { mutableStateOf(false) }
+    var reviewEvidence by rememberSaveable { mutableStateOf(false) }
     LazyColumn(Modifier.fillMaxWidth().imePadding(), contentPadding = PaddingValues(start = 24.dp, end = 24.dp, bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { Text("A thoughtful return", style = MaterialTheme.typography.titleLarge); Text("Two people. Two checks. One happy reunion.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        item {
+            TrustNote(when {
+                thread.ownerReturned && thread.guestReturned -> "Reunited. Thank you for looking out for your campus."
+                mineReturned -> "Your handover is confirmed. The other student can finish the return from this conversation."
+                mineChecked && peerChecked -> "Both checks are complete. Agree on a public meeting place in chat, then confirm the handover."
+                mineChecked -> "Your check is complete. Waiting for the other student to verify the item."
+                else -> "Start with the photo and a detail only the owner would know. Verify together before meeting."
+            })
+        }
+        if (mineChecked) item {
+            TextButton({ reviewEvidence = !reviewEvidence }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                Text(if (reviewEvidence) "Hide photos & answers" else "Review photos & answers")
+            }
+        }
+        if (!mineChecked || reviewEvidence) {
         item { FormCard {
             Text("1  Share photo evidence", style = MaterialTheme.typography.titleMedium)
             Text("AI compares image labels and readable text with the report photo. It offers clues, and never confirms ownership.", style = MaterialTheme.typography.bodyMedium)
@@ -246,16 +262,17 @@ private fun OwnershipSheet(state: ChatUiState, model: ChatActions, onConfirm: (S
             }
             TrustNote("If photos are inconclusive, ask follow-up questions in chat until both of you are confident.")
         } }
+        }
         item { FormCard {
             Text("3  Review together", style = MaterialTheme.typography.titleMedium)
             CheckLine("You", mineChecked)
             CheckLine(state.personName, peerChecked)
-            if (!mineChecked) Button({ onConfirm("check") }, Modifier.fillMaxWidth(), enabled = !state.busy) { Text("I verified the item & answers") }
+            if (!mineChecked) Button({ onConfirm("check") }, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = !state.busy) { Text("I verified the item & answers") }
         } }
         item { FormCard {
             Text("4  Confirm physical handover", style = MaterialTheme.typography.titleMedium)
             Text(if (thread.ownerReturned && thread.guestReturned) "Both confirmed. This item is reunited." else if (mineReturned) "You confirmed. Waiting for the other student." else "After both checks, meet and return the item. Confirm here afterward.", style = MaterialTheme.typography.bodyMedium)
-            if (!mineReturned) Button({ onConfirm("return") }, Modifier.fillMaxWidth(), enabled = mineChecked && peerChecked && !state.busy) { Text("The handover is complete") }
+            if (!mineReturned) Button({ onConfirm("return") }, Modifier.fillMaxWidth().heightIn(min = 48.dp), enabled = mineChecked && peerChecked && !state.busy) { Text("The handover is complete") }
         } }
     }
 }
@@ -293,7 +310,7 @@ fun InboxContent(conversations: List<ConversationSummary>, notifications: List<N
             }
         }
         if (alerts) {
-            if (notifications.isEmpty()) item { EmptyBoard("All caught up", "Matches, replies, and return requests will appear here.") }
+            if (notifications.isEmpty()) item { EmptyBoard("All caught up", "Matches, replies, and return requests will appear here.", art = R.drawable.art_messages) }
             else item { TextButton({ onMarkRead(); feedback("Alerts marked as read") }, Modifier.fillMaxWidth()) { Text("Mark all as read") } }
             items(notifications, key = { it.id }) { alert ->
                 Surface(onClick = { if (alert.threadId != null) onOpen(alert.threadId) else alert.itemId?.let(onOpenReport) }, modifier = Modifier.animateItem(), shape = MaterialTheme.shapes.medium,
@@ -311,7 +328,7 @@ fun InboxContent(conversations: List<ConversationSummary>, notifications: List<N
                 }
             }
         } else {
-            if (conversations.isEmpty()) item { EmptyBoard("Every reunion starts with hello", "Tap Found it on a lost report, or This is mine on a found report, to start a private conversation.") }
+            if (conversations.isEmpty()) item { EmptyBoard("Every reunion starts with hello", "Tap Found it on a lost report, or This is mine on a found report, to start a private conversation.", art = R.drawable.art_messages) }
             items(conversations, key = { it.id }) { chat ->
                 Surface(onClick = { onOpen(chat.id) }, modifier = Modifier.animateItem(), shape = MaterialTheme.shapes.large,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .65f)), color = MaterialTheme.colorScheme.surfaceContainerLow) {

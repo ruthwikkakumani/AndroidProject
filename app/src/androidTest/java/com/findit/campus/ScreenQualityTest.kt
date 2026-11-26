@@ -141,8 +141,33 @@ class ScreenQualityTest {
         rule.onNodeWithText("Dashboard opened").assertExists()
     }
 
+    @Test fun reportValidationAndPreviewKeepPrivateDetailsOffTheBoard() {
+        var form by mutableStateOf(PostForm(whenMillis = System.currentTimeMillis()))
+        var saved = 0
+        rule.setContent { FindItTheme { Surface(Modifier.fillMaxSize()) {
+            ReportHarness(form, { form = it }, { saved++ })
+        } } }
+        rule.onNodeWithText("Review report").performClick()
+        rule.onNodeWithText("Give the item a short name.").assertExists()
+        rule.runOnIdle {
+            assertEquals(0, saved)
+            form = form.copy(title = "Navy bottle", description = "Mountain sticker on the side", zoneName = "Library", privateDetail = "Secret initials RK")
+        }
+        rule.onNodeWithText("Review report").performClick()
+        rule.onNodeWithText("Ready for the campus board?").assertExists()
+        val inPreview = hasAnyAncestor(hasTestTag("report-preview"))
+        rule.onNode(hasText("Navy bottle") and inPreview).assertExists()
+        rule.onNode(hasText("Secret initials RK") and inPreview).assertDoesNotExist()
+        capture("report-preview-private")
+        rule.onNodeWithText("Keep editing").performScrollTo().performClick()
+        rule.runOnIdle { assertEquals("Secret initials RK", form.privateDetail); assertEquals(0, saved) }
+        rule.onNodeWithText("Review report").performClick()
+        rule.onNodeWithText("Post lost report").performScrollTo().performClick()
+        rule.runOnIdle { assertEquals(1, saved) }
+    }
+
     @Test fun reportEntryPreservesLostKindAndSeparateFoundKind() {
-        var form by mutableStateOf(PostForm(type = ItemType.LOST, whenMillis = System.currentTimeMillis()))
+        var form by mutableStateOf(PostForm(type = ItemType.LOST, title = "Navy bottle", description = "Mountain sticker on the side", zoneName = "Library", whenMillis = System.currentTimeMillis()))
         var posted: ItemType? = null
         rule.setContent { FindItTheme { Surface(Modifier.fillMaxSize()) { PostScreen(
             PostUiState(form = form), { form = form.copy(type = it) }, { form = form.copy(title = it) },
@@ -151,11 +176,17 @@ class ScreenQualityTest {
         rule.onNodeWithText("Report a lost item").assertExists()
         rule.onNodeWithText("Found").assertDoesNotExist()
         capture("report-lost")
-        rule.onNodeWithText("Post lost report").performClick()
+        rule.onNodeWithText("Review report").performClick()
+        rule.onNodeWithText("Ready for the campus board?").assertExists()
+        capture("report-preview-lost")
+        rule.onNodeWithText("Post lost report").performScrollTo().performClick()
         rule.runOnIdle { assertEquals(ItemType.LOST, posted); form = form.copy(type = ItemType.FOUND) }
         rule.onNodeWithText("Post a found item").assertExists()
         capture("report-found")
-        rule.onNodeWithText("Post found item").performClick()
+        rule.onNodeWithText("Review report").performClick()
+        rule.onNodeWithText("Ready for the campus board?").assertExists()
+        capture("report-preview-found")
+        rule.onNodeWithText("Post found item").performScrollTo().performClick()
         rule.runOnIdle { assertEquals(ItemType.FOUND, posted) }
     }
 
@@ -192,10 +223,11 @@ class ScreenQualityTest {
         var opened: Long? = null
         val report = sample(ItemType.LOST)
         val thread = ThreadEntity(id = 91, itemId = report.id, ownerId = 55, guestId = 99, status = "OPEN", createdAt = now)
-        val chat = ChatUiState(thread = thread, item = report, personName = "Test Student", viewerId = 99, loading = false,
+        var returned = 0
+        var chat by mutableStateOf(ChatUiState(thread = thread, item = report, personName = "Test Student", viewerId = 99, loading = false,
             messages = listOf(MessageEntity(1, 91, 55, "Does it have a mountain sticker?", null, now),
-                MessageEntity(2, 91, 99, "Yes. I found it by the library desk.", null, now)))
-        val actions = ChatActions({}, {}, {}, { it.recycle() }, {}, {}, {}, {}, {}, {}, {})
+                MessageEntity(2, 91, 99, "Yes. I found it by the library desk.", null, now))))
+        val actions = ChatActions({}, {}, {}, { it.recycle() }, {}, {}, {}, {}, {}, {}, { returned++ })
         rule.setContent { FindItTheme { Surface(Modifier.fillMaxSize()) {
             if (page == 0) InboxContent(listOf(ConversationSummary(91, report.id, report.title, "Test Student", null,
                 "Does it have a mountain sticker?", now, 1, false, false, false, false)), emptyList(),
@@ -210,6 +242,18 @@ class ScreenQualityTest {
         rule.onNodeWithText("A thoughtful return").assertExists()
         capture("ownership-checks")
         rule.onNodeWithText("The handover is complete").performScrollTo().assertIsNotEnabled()
+        rule.runOnIdle { chat = chat.copy(thread = thread.copy(guestChecked = true)) }
+        rule.onNodeWithText("Review photos & answers").performScrollTo().performClick()
+        rule.onNodeWithText("Share photo evidence", substring = true).performScrollTo().assertExists()
+        rule.onNodeWithText("Hide photos & answers").performScrollTo().performClick()
+        rule.onNodeWithText("The handover is complete").performScrollTo().assertIsNotEnabled()
+        rule.runOnIdle { chat = chat.copy(thread = thread.copy(guestChecked = true, ownerChecked = true)) }
+        rule.onNodeWithText("The handover is complete").performScrollTo().assertIsEnabled()
+        capture("handover-ready")
+        rule.onNodeWithText("The handover is complete").performClick()
+        rule.onNodeWithText("Has the handover happened?").assertExists()
+        rule.onNodeWithText("Confirm").performClick()
+        rule.runOnIdle { assertEquals(1, returned) }
     }
 
     @Test fun mapTrailControlsAndDraggableItemPanelWork() {
@@ -258,3 +302,11 @@ class ScreenQualityTest {
     }
 }
 @Composable private fun TextDashboard() { androidx.compose.material3.Text("Dashboard opened") }
+
+@Composable
+private fun ReportHarness(form: PostForm, onForm: (PostForm) -> Unit, onSave: () -> Unit) {
+    PostScreen(PostUiState(form = form), { onForm(form.copy(type = it)) }, { onForm(form.copy(title = it)) },
+        { onForm(form.copy(description = it)) }, { onForm(form.copy(category = it)) }, {}, {},
+        { onForm(form.copy(zoneName = it)) }, { onForm(form.copy(privateDetail = it)) }, {}, { it.recycle() }, {},
+        { onSave() }, {}, {}, {}, {})
+}

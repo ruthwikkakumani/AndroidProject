@@ -81,18 +81,17 @@ class ProfileToolsUiTest {
         compose.onNodeWithTag("campus-board").performScrollToNode(hasContentDescription("Clear search"))
         compose.onNodeWithContentDescription("Clear search").performClick()
         compose.runOnIdle { assertTrue(cleared) }
-        openHomeTools()
-        compose.onNodeWithText("AI photo clues").performScrollTo().performClick()
+        scrollToHomeTool("Scan an item")
+        compose.onNodeWithText("Scan an item").performClick()
         compose.runOnIdle { assertTrue(scanned) }
-        openHomeTools()
-        compose.onNodeWithText("Explore campus map").performScrollTo().performClick()
+        scrollToHomeTool("Campus map")
+        compose.onNodeWithText("Campus map").performClick()
         compose.runOnIdle { assertTrue(mapped) }
-        openHomeTools()
-        compose.onNodeWithText("Private messages").performScrollTo().assertIsDisplayed()
+        scrollToHomeTool("Messages")
+        compose.onNodeWithText("Messages").assertIsDisplayed()
         capture("home-tools-large-text")
     }
-    private fun openHomeTools() {
-        compose.onNodeWithTag("campus-board").performScrollToNode(hasText("Find it faster"))
-        compose.onNodeWithText("Find it faster").performClick()
+    private fun scrollToHomeTool(label: String) {
+        compose.onNodeWithTag("campus-board").performScrollToNode(hasText(label))
     }
 }

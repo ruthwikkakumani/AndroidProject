@@ -21,6 +21,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -82,7 +83,7 @@ fun MineScreen(state: MineUiState, onOpen: (Long) -> Unit, accountName: String =
             FilledTonalButton({ tools = true }, Modifier.weight(1f).heightIn(min = 48.dp)) { Icon(Icons.Outlined.Widgets, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Campus tools") }
             OutlinedButton({ privacy = true }, Modifier.weight(1f).heightIn(min = 48.dp)) { Icon(Icons.Outlined.Lock, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Privacy") }
         } }
-        item { Notice(state.syncNote) }
+        if (!state.syncNote.isNullOrBlank()) item { Notice(state.syncNote) }
         item { Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text("My reports", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
             TextButton({ help = true }) { Text("How it works") }
@@ -97,7 +98,7 @@ fun MineScreen(state: MineUiState, onOpen: (Long) -> Unit, accountName: String =
         if (state.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
         if (!state.loading && visible.isEmpty()) item { EmptyBoard(
             if (returned) "Good things take teamwork" else "Your next good deed starts here",
-            if (returned) "Reports move here after both people confirm the handover." else "Tap Report for a lost item. Post a found item from the Found board.") }
+            if (returned) "Reports move here after both people confirm the handover." else "Start from Home: choose I lost something or I found something to add your first report.", art = R.drawable.art_profile) }
         items(visible, key = { it.id }) { report -> ItemCard(report, 0, { onOpen(report.id) }, modifier = Modifier.animateItem()) }
         item { Text("Preferences & support", style = MaterialTheme.typography.titleLarge) }
         item { NotificationPreference() }
@@ -173,7 +174,7 @@ fun MineScreen(state: MineUiState, onOpen: (Long) -> Unit, accountName: String =
     Surface(onClick = onClick, modifier = modifier, shape = MaterialTheme.shapes.medium, color = color) {
         Column(Modifier.padding(vertical = 12.dp).animateContentSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             Text(count.toString(), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
-            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(horizontal = 8.dp))
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 8.dp))
         }
     }
 }

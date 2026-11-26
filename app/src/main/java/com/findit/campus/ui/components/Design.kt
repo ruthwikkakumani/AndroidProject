@@ -17,6 +17,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -45,20 +46,35 @@ fun Illustration(@DrawableRes resource: Int, modifier: Modifier = Modifier) {
 @Composable
 fun IllustratedHeading(title: String, body: String, @DrawableRes art: Int, modifier: Modifier = Modifier,
     action: (@Composable ColumnScope.() -> Unit)? = null) {
-    FeaturePanel(modifier) {
-        BoxWithConstraints {
-            val narrow = maxWidth < 310.dp
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Column(Modifier.weight(if (narrow) 2f else 1.7f), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(title, style = MaterialTheme.typography.headlineMedium,
-                        modifier = Modifier.semantics { heading() })
-                    Text(body, style = MaterialTheme.typography.bodyMedium,
-                        color = LocalContentColor.current.copy(alpha = .78f))
+    Surface(modifier.fillMaxWidth(), shape = MaterialTheme.shapes.extraLarge,
+        color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer) {
+        Column(Modifier.padding(18.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                if (maxWidth < 280.dp * LocalDensity.current.fontScale) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Illustration(art, Modifier.size(64.dp))
+                        HeadingCopy(title, body)
+                    }
+                } else {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        HeadingCopy(title, body, Modifier.weight(1f))
+                        Illustration(art, Modifier.size(84.dp))
+                    }
                 }
-                Illustration(art, Modifier.weight(1f).height(if (narrow) 100.dp else 140.dp))
             }
+            action?.invoke(this)
         }
-        action?.invoke(this)
+    }
+}
+
+@Composable
+private fun HeadingCopy(title: String, body: String, modifier: Modifier = Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title.replace('\n', ' '), style = MaterialTheme.typography.headlineSmall,
+            modifier = Modifier.semantics { heading() })
+        Text(body, style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = .8f))
     }
 }
 

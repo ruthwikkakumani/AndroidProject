@@ -1,6 +1,11 @@
 package com.findit.campus.ui.components
 
 import android.graphics.Bitmap
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.drawscope.Stroke
+import com.findit.campus.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -132,12 +137,16 @@ fun ItemPhoto(
                 contentScale = ContentScale.Crop,
             )
         } else {
-            Icon(
-                imageVector = categoryIcon(category),
-                contentDescription = null,
-                tint = tint,
-                modifier = Modifier.size(28.dp),
-            )
+            BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Canvas(Modifier.fillMaxSize()) {
+                    val radius = size.minDimension * .34f
+                    drawCircle(tint.copy(alpha = .08f), radius)
+                    drawCircle(tint.copy(alpha = .12f), radius * 1.4f, style = Stroke(1.dp.toPx()))
+                    drawCircle(tint.copy(alpha = .10f), radius * .14f, Offset(size.width * .76f, size.height * .23f))
+                }
+                Icon(categoryIcon(category), contentDescription = null, tint = tint,
+                    modifier = Modifier.size(if (maxHeight < 100.dp) 28.dp else 48.dp))
+            }
         }
     }
 }
@@ -236,6 +245,7 @@ fun EmptyBoard(
     title: String,
     body: String,
     modifier: Modifier = Modifier,
+    art: Int = R.drawable.art_discover,
 ) {
     Column(
         modifier = modifier
@@ -244,15 +254,7 @@ fun EmptyBoard(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Box(
-            modifier = Modifier
-                .size(64.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.primaryContainer),
-            contentAlignment = Alignment.Center,
-        ) {
-            Icon(Icons.Outlined.Place, contentDescription = null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
-        }
+        Illustration(art, modifier = Modifier.height(110.dp))
         Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
         Text(
             body,

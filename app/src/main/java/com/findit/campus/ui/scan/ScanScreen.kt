@@ -57,9 +57,9 @@ fun ScanScreen(state: ScanUiState, onText: (String) -> Unit, onPhoto: (Bitmap) -
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Icon(Icons.Outlined.CenterFocusStrong, null, Modifier.size(24.dp))
                         Column(Modifier.weight(1f)) {
-                            Text("AI photo scanner", style = MaterialTheme.typography.titleMedium)
+                            Text("Your photo assistant", style = MaterialTheme.typography.titleMedium)
                             AnimatedContent(state.busy, label = "scan_status") { busy ->
-                                Text(if (busy) "Reading your photo…" else "On-device · works offline",
+                                Text(if (busy) "Reading your photo…" else "Ready when you are · works offline",
                                     style = MaterialTheme.typography.bodySmall, color = LocalContentColor.current.copy(alpha = .78f))
                             }
                         }
@@ -93,7 +93,7 @@ fun ScanScreen(state: ScanUiState, onText: (String) -> Unit, onPhoto: (Bitmap) -
                         exit = fadeOut() + shrinkVertically()) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             SectionHeading(Icons.Outlined.ImageSearch, "Item clues")
-                            Text("Tap a clue to search · model confidence", style = MaterialTheme.typography.bodySmall,
+                            Text("Choose a clue to search", style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 state.objects.forEach { clue ->
@@ -172,11 +172,11 @@ fun ScanScreen(state: ScanUiState, onText: (String) -> Unit, onPhoto: (Bitmap) -
     }
     if (showHelp) ModalBottomSheet(onDismissRequest = { showHelp = false }) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            Text("A little help from AI", style = MaterialTheme.typography.headlineSmall)
-            ScanHelpStep(Icons.Outlined.Memory, "Google ML Kit, on your phone",
-                "Bundled image labeling suggests broad categories. Latin text recognition reads visible writing. Neither uses a paid AI API or needs an AI key.")
+            Text("Turn a photo into useful clues", style = MaterialTheme.typography.headlineSmall)
+            ScanHelpStep(Icons.Outlined.Memory, "Clues stay on your phone",
+                "Photo recognition suggests item categories and reads visible writing. It works offline, so you can search even with a weak campus connection.")
             ScanHelpStep(Icons.Outlined.CenterFocusStrong, "Photograph the actual item",
-                "The whole photo is analyzed, including its background. Move closer and keep one item in frame. The Android emulator camera shows a virtual room; use a real item photo from the gallery for your demo.")
+                "Move closer, use good light and keep one item in frame. A clear label or distinctive mark gives you a more useful search clue.")
             ScanHelpStep(Icons.Outlined.Search, "You choose the useful clue",
                 "Scene labels are kept separate. Select an item clue or edit the writing to search reports. Percentages are model confidence in a label, not an item-match probability.")
             ScanHelpStep(Icons.Outlined.VerifiedUser, "Photos support a careful return",

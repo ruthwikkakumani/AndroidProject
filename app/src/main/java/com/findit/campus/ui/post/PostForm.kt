@@ -25,15 +25,23 @@ data class PostForm(
     val privateDetail: String = "",
 )
 
-fun validatePost(form: PostForm, now: Long = System.currentTimeMillis()): String? {
-    if (form.title.trim().length < 3) return "Give the item a short name."
-    if (form.description.trim().length < 8) return "Add a few details someone could recognize."
-    if (form.zoneName.isBlank()) return "Name the place on campus."
-    if (form.whenMillis > 0 && isFutureDate(form.whenMillis, now)) {
-        return "The date can't be in the future."
-    }
-    return null
+data class PostErrors(
+    val title: String? = null,
+    val description: String? = null,
+    val place: String? = null,
+    val date: String? = null,
+) {
+    val firstError: String? get() = title ?: description ?: place ?: date
 }
+
+fun postErrors(form: PostForm, now: Long = System.currentTimeMillis()) = PostErrors(
+    title = "Give the item a short name.".takeIf { form.title.trim().length < 3 },
+    description = "Add a few details someone could recognize.".takeIf { form.description.trim().length < 8 },
+    place = "Name the place on campus.".takeIf { form.zoneName.isBlank() },
+    date = "The date can't be in the future.".takeIf { form.whenMillis > 0 && isFutureDate(form.whenMillis, now) },
+)
+
+fun validatePost(form: PostForm, now: Long = System.currentTimeMillis()): String? = postErrors(form, now).firstError
 
 fun isFutureDate(localMillis: Long, now: Long): Boolean {
     val zone = ZoneId.systemDefault()

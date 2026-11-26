@@ -1,8 +1,5 @@
 package com.findit.campus.ui.home
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -16,6 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -44,7 +42,6 @@ fun DiscoverScreen(
     val gridState = rememberLazyGridState()
     LaunchedEffect(scrollRequest) { if (scrollRequest > 0) gridState.animateScrollToItem(0) }
     var filtersOpen by rememberSaveable { mutableStateOf(false) }
-    var toolsOpen by rememberSaveable { mutableStateOf(false) }
     // A null business filter means the default Lost board. The Found tab remains independently searchable.
     val boardType = state.type ?: ItemType.LOST
     val visible = remember(state.items, boardType) { state.items.filter { it.type == boardType } }
@@ -63,7 +60,7 @@ fun DiscoverScreen(
                 IconButton(onClick = onProfile, modifier = Modifier.semantics { contentDescription = "Open your profile" }) { Avatar(displayName) }
             }
         }
-        syncMessage?.let { message -> item(span = { GridItemSpan(maxLineSpan) }) {
+        syncMessage?.takeIf { it.isNotBlank() }?.let { message -> item(span = { GridItemSpan(maxLineSpan) }) {
             Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -75,17 +72,44 @@ fun DiscoverScreen(
             }
         } }
         item(span = { GridItemSpan(maxLineSpan) }) {
-            IllustratedHeading("Lost something\non campus?", "A little help can bring it home. Find your things, or make someone's day.", R.drawable.cutout_9_392e3d4c8b06, action = {
-                FilledTonalButton(onScan, Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    colors = ButtonDefaults.filledTonalButtonColors(containerColor = MaterialTheme.colorScheme.inverseOnSurface,
-                        contentColor = MaterialTheme.colorScheme.inverseSurface)) {
-                    Icon(Icons.Outlined.DocumentScanner, null, Modifier.size(20.dp))
-                    Spacer(Modifier.width(8.dp)); Text("Scan an item")
+            IllustratedHeading("A little help. A happy return.", "Find what you lost, or help someone get their day back.", R.drawable.cutout_9_392e3d4c8b06, action = {
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val reportLost = { onPostLost?.invoke() ?: onType(ItemType.LOST) }
+                    if (maxWidth < 320.dp * LocalDensity.current.fontScale) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            HomeReportAction(false, reportLost, Modifier.fillMaxWidth())
+                            HomeReportAction(true, onPostFound, Modifier.fillMaxWidth())
+                        }
+                    } else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            HomeReportAction(false, reportLost, Modifier.weight(1f))
+                            HomeReportAction(true, onPostFound, Modifier.weight(1f))
+                        }
+                    }
                 }
             })
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
-            CampusAction(Icons.Outlined.AutoAwesome, "Find it faster", "AI photo clues, maps & private meet-ups", { toolsOpen = true })
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val shortcuts = listOf(
+                    Triple(Icons.Outlined.DocumentScanner, "Scan an item", onScan),
+                    Triple(Icons.Outlined.Map, "Campus map", onMap),
+                    Triple(Icons.Outlined.ChatBubbleOutline, "Messages", onMessages)
+                )
+                if (maxWidth < 320.dp * LocalDensity.current.fontScale) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        shortcuts.forEach { (icon, label, action) ->
+                            HomeShortcut(icon, label, action, Modifier.fillMaxWidth(), compact = true)
+                        }
+                    }
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        shortcuts.forEach { (icon, label, action) ->
+                            HomeShortcut(icon, label, action, Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
             OutlinedTextField(state.query, onQuery, Modifier.fillMaxWidth(),
@@ -111,9 +135,9 @@ fun DiscoverScreen(
             }
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                 listOf(ItemType.LOST to "Lost board", ItemType.FOUND to "Found board").forEachIndexed { index, (type, name) ->
-                    SegmentedButton(boardType == type, { onType(type) }, shape = SegmentedButtonDefaults.itemShape(index, 2),
+                    SegmentedButton(boardType == type, { onType(type) }, modifier = Modifier.fillMaxHeight(), shape = SegmentedButtonDefaults.itemShape(index, 2),
                         colors = SegmentedButtonDefaults.colors(activeContainerColor = MaterialTheme.colorScheme.primaryContainer,
                             activeContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                             inactiveContainerColor = MaterialTheme.colorScheme.surface,
@@ -125,7 +149,7 @@ fun DiscoverScreen(
         item(span = { GridItemSpan(maxLineSpan) }) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(if (boardType == ItemType.LOST) "Help bring it home" else "Looking for its owner", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
-                Text("${visible.size} reports", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text("${visible.size} ${if (visible.size == 1) "report" else "reports"}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         if (boardType == ItemType.FOUND) {
@@ -153,13 +177,12 @@ fun DiscoverScreen(
                 }
             }
         }
-        items(visible, key = { it.id }, contentType = { "report" }) { report ->
+        items(visible, key = { it.id }, span = { GridItemSpan(if (visible.size == 1) maxLineSpan else 1) }, contentType = { "report" }) { report ->
             BoardItemCard(report, { onOpenItem(report.id) },
                 if (viewerId > 0 && report.ownerId != viewerId) ({ onFound(report.id) }) else null,
                 Modifier.animateItem())
         }
     }
-    if (toolsOpen) CampusToolsSheet({ toolsOpen = false }, onScan, onMap, onMessages)
     if (filtersOpen) ModalBottomSheet(onDismissRequest = { filtersOpen = false }) {
         Column(Modifier.padding(horizontal = 24.dp).padding(bottom = 28.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text("Make it easier to find", style = MaterialTheme.typography.titleLarge)
@@ -173,4 +196,35 @@ fun DiscoverScreen(
             }
         }
     }
+}
+
+@Composable
+private fun HomeShortcut(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
+    val content: @Composable () -> Unit = {
+        Icon(icon, null, Modifier.size(23.dp), tint = MaterialTheme.colorScheme.primary)
+        Text(label, style = MaterialTheme.typography.labelMedium,
+            textAlign = if (compact) androidx.compose.ui.text.style.TextAlign.Start else androidx.compose.ui.text.style.TextAlign.Center)
+    }
+    Surface(onClick = onClick, modifier = modifier.heightIn(min = if (compact) 56.dp else 82.dp), shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+        if (compact) {
+            Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)) { content() }
+        } else {
+            Column(Modifier.padding(horizontal = 6.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
+        }
+    }
+}
+
+@Composable
+private fun HomeReportAction(found: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val content: @Composable RowScope.() -> Unit = {
+        Icon(if (found) Icons.Outlined.Add else Icons.Outlined.Search, null, Modifier.size(18.dp))
+        Spacer(Modifier.width(6.dp))
+        Text(if (found) "I found something" else "I lost something")
+    }
+    if (found) OutlinedButton(onClick, modifier.heightIn(min = 48.dp), content = content)
+    else Button(onClick, modifier.heightIn(min = 48.dp), content = content)
 }

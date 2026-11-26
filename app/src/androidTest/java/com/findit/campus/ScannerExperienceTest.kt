@@ -68,9 +68,9 @@ class ScannerExperienceTest {
         rule.onNodeWithText("92%").assertExists()
         rule.onNodeWithText("Use in a lost report").performScrollTo().assertIsEnabled()
         rule.onNodeWithContentDescription("How the scanner works").performScrollTo().performClick()
-        rule.onNodeWithText("Google ML Kit, on your phone").assertExists()
+        rule.onNodeWithText("Clues stay on your phone").assertExists()
         rule.onNodeWithText("Got it").performScrollTo().performClick()
-        rule.onNodeWithText("Google ML Kit, on your phone").assertDoesNotExist()
+        rule.onNodeWithText("Clues stay on your phone").assertDoesNotExist()
     }
 
     @Test fun busyScannerPreventsSecondCaptureAndDisplaysActualPhoto() {

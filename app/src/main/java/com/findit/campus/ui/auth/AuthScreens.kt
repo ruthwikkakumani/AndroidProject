@@ -3,7 +3,10 @@ package com.findit.campus.ui.auth
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -59,10 +62,12 @@ private fun AccountLayout(title: String, body: String, onBack: () -> Unit, modif
 }
 
 @Composable
-private fun PasswordInput(value: String, onChange: (String) -> Unit, label: String, tag: String) {
+private fun PasswordInput(value: String, onChange: (String) -> Unit, label: String, tag: String, onDone: (() -> Unit)? = null) {
+    val focus = LocalFocusManager.current
     var visible by rememberSaveable { mutableStateOf(false) }
     OutlinedTextField(value, onChange, Modifier.fillMaxWidth().testTag(tag), label = { Text(label) }, singleLine = true,
-        shape = MaterialTheme.shapes.small, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+        shape = MaterialTheme.shapes.small, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = if (onDone == null) ImeAction.Next else ImeAction.Done),
+        keyboardActions = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Down) }, onDone = { onDone?.invoke() }),
         leadingIcon = { Icon(Icons.Outlined.Lock, null) },
         visualTransformation = if (visible) VisualTransformation.None else PasswordVisualTransformation(),
         trailingIcon = { IconButton(onClick = { visible = !visible }) {
@@ -76,17 +81,18 @@ fun RegisterScreen(onBack: () -> Unit, onSubmit: (String, String, String, String
     var name by rememberSaveable { mutableStateOf("") }; var email by rememberSaveable { mutableStateOf("") }
     var password by rememberSaveable { mutableStateOf("") }; var confirm by rememberSaveable { mutableStateOf("") }
     var campus by rememberSaveable { mutableStateOf("") }
+    val focus = LocalFocusManager.current
     AccountLayout("Make yourself\nat home.", "Join the students bringing things back together.", onBack, modifier) {
         Text("Create account", style = MaterialTheme.typography.titleLarge)
         onGoogleToken?.let { GoogleSignInButton(!busy, it, onGoogleError); HorizontalDivider(); Text("Or use your email", style = MaterialTheme.typography.labelLarge) }
-        OutlinedTextField(name, { name = it.take(80) }, Modifier.fillMaxWidth().testTag("register_name"), label = { Text("Full name") }, leadingIcon = { Icon(Icons.Outlined.PersonOutline, null) }, singleLine = true, shape = MaterialTheme.shapes.small)
-        OutlinedTextField(email, { email = it.take(254) }, Modifier.fillMaxWidth().testTag("register_email"), label = { Text("Email address") }, leadingIcon = { Icon(Icons.Outlined.AlternateEmail, null) }, singleLine = true, shape = MaterialTheme.shapes.small, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
+        OutlinedTextField(name, { name = it.take(80) }, Modifier.fillMaxWidth().testTag("register_name"), label = { Text("Full name") }, leadingIcon = { Icon(Icons.Outlined.PersonOutline, null) }, singleLine = true, shape = MaterialTheme.shapes.small, keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Down) }))
+        OutlinedTextField(email, { email = it.take(254) }, Modifier.fillMaxWidth().testTag("register_email"), label = { Text("Email address") }, leadingIcon = { Icon(Icons.Outlined.AlternateEmail, null) }, singleLine = true, shape = MaterialTheme.shapes.small, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Down) }))
         PasswordInput(password, { password = it }, "Password", "register_password")
         Text("At least 8 characters", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         PasswordInput(confirm, { confirm = it }, "Confirm password", "register_confirm")
         CampusField(campus, { campus = it }, Modifier.testTag("register_campus"))
         error?.let { Notice(it, Modifier.testTag("register_error"), true) }
-        Button({ onSubmit(name, email, password, confirm, campus) }, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("register_submit"), enabled = !busy) {
+        Button({ focus.clearFocus(); onSubmit(name, email, password, confirm, campus) }, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("register_submit"), enabled = !busy) {
             Text(if (busy) "Creating account…" else "Create account")
         }
         TextButton(onLogin, Modifier.fillMaxWidth().testTag("register_go_login"), enabled = !busy) { Text("Already a member? Log in") }
@@ -97,16 +103,18 @@ fun RegisterScreen(onBack: () -> Unit, onSubmit: (String, String, String, String
 fun LoginScreen(onBack: () -> Unit, onSubmit: (String, String) -> Unit, onCreate: () -> Unit, onForgot: () -> Unit,
     error: String?, notice: String? = null, modifier: Modifier = Modifier, busy: Boolean = false, onGoogleToken: ((String) -> Unit)? = null, onGoogleError: (String) -> Unit = {}) {
     var email by rememberSaveable { mutableStateOf("") }; var password by rememberSaveable { mutableStateOf("") }
+    val focus = LocalFocusManager.current
+    val submit = { if (!busy) { focus.clearFocus(); onSubmit(email, password) } }
     AccountLayout("Good to see\nyou again.", "Your campus is ready to help. Let's find what you're missing.", onBack, modifier) {
         Text("Log in", style = MaterialTheme.typography.titleLarge)
         onGoogleToken?.let { GoogleSignInButton(!busy, it, onGoogleError); HorizontalDivider(); Text("Or use your email", style = MaterialTheme.typography.labelLarge) }
         notice?.let { Notice(it) }
         OutlinedTextField(email, { email = it.take(254) }, Modifier.fillMaxWidth().testTag("login_email"), label = { Text("Email address") }, leadingIcon = { Icon(Icons.Outlined.AlternateEmail, null) }, singleLine = true,
-            shape = MaterialTheme.shapes.small, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
-        PasswordInput(password, { password = it }, "Password", "login_password")
+            shape = MaterialTheme.shapes.small, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { focus.moveFocus(FocusDirection.Down) }))
+        PasswordInput(password, { password = it }, "Password", "login_password", onDone = submit)
         TextButton(onForgot, Modifier.align(Alignment.End).testTag("login_forgot")) { Text("Forgot password?") }
         error?.let { Notice(it, Modifier.testTag("login_error"), true) }
-        Button({ onSubmit(email, password) }, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("login_submit"), enabled = !busy) { Text(if (busy) "Logging in…" else "Log in") }
+        Button(submit, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("login_submit"), enabled = !busy) { Text(if (busy) "Logging in…" else "Log in") }
         TextButton(onCreate, Modifier.fillMaxWidth().testTag("login_go_register"), enabled = !busy) { Text("New here? Create account") }
     }
 }
