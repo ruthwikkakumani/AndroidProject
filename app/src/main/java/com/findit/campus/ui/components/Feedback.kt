@@ -46,7 +46,7 @@ fun ReadingPane(modifier: Modifier = Modifier, content: @Composable BoxScope.() 
 @Composable
 fun FeedbackSnackbar(data: SnackbarData) {
     Snackbar(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-        shape = MaterialTheme.shapes.large, containerColor = MaterialTheme.colorScheme.inverseSurface,
+        shape = MaterialTheme.shapes.medium, containerColor = MaterialTheme.colorScheme.inverseSurface,
         action = { data.visuals.actionLabel?.let { TextButton(data::performAction) { Text(it) } } },
         dismissAction = { TextButton(data::dismiss) { Text("Dismiss", color = MaterialTheme.colorScheme.inversePrimary) } }) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {

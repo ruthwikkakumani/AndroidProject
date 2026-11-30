@@ -21,7 +21,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -31,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import com.findit.campus.R
 import com.findit.campus.model.ItemStatus
 import com.findit.campus.ui.components.*
-import com.findit.campus.ui.theme.FindItPalette
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -61,23 +59,24 @@ fun MineScreen(state: MineUiState, onOpen: (Long) -> Unit, accountName: String =
     ReadingPane(modifier) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp, 16.dp, 20.dp, 100.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)) {
+        item { ScreenHeader("Your space", "Your campus. Your conversations. Your good deeds.", eyebrow = "PROFILE") {
+            FilledTonalIconButton({ settings = true }) { Icon(Icons.Outlined.Settings, "Account settings") }
+        } }
         item {
-            val palette = FindItPalette.colors
-            HeroBanner {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Avatar(accountName, Modifier.size(64.dp))
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("PROFILE", style = MaterialTheme.typography.labelSmall, color = palette.onHero.copy(alpha = .8f), fontWeight = FontWeight.SemiBold)
-                        Text(accountName.ifBlank { "Campus student" }, style = MaterialTheme.typography.headlineMedium, color = palette.onHero)
-                        Text(campusName, style = MaterialTheme.typography.bodyMedium, color = palette.onHero.copy(alpha = .84f))
+            FeaturePanel {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                        Avatar(accountName, Modifier.size(58.dp))
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(accountName.ifBlank { "Campus student" }, style = MaterialTheme.typography.titleLarge)
+                            Text(campusName, style = MaterialTheme.typography.bodyMedium, color = LocalContentColor.current.copy(alpha = .78f))
+                        }
+                        Illustration(R.drawable.art_profile, Modifier.size(66.dp))
                     }
-                    FilledTonalIconButton({ settings = true }) { Icon(Icons.Outlined.Settings, "Account settings") }
-                }
-                Text("Your campus. Your conversations. Your good deeds.", style = MaterialTheme.typography.bodyLarge, color = palette.onHero.copy(alpha = .86f))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    ProfileCount(state.items.count { it.status != ItemStatus.REUNITED }, "Active reports", Modifier.weight(1f), onHero = true)
-                    ProfileCount(state.items.count { it.status == ItemStatus.REUNITED }, "Reunited", Modifier.weight(1f), onHero = true)
-                }
+                    HorizontalDivider(color = LocalContentColor.current.copy(alpha = .15f))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        ProfileCount(state.items.count { it.status != ItemStatus.REUNITED }, "Active reports", !returned, { returned = false }, Modifier.weight(1f))
+                        ProfileCount(state.items.count { it.status == ItemStatus.REUNITED }, "Reunited", returned, { returned = true }, Modifier.weight(1f))
+                    }
             }
         }
         item { Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -96,7 +95,7 @@ fun MineScreen(state: MineUiState, onOpen: (Long) -> Unit, accountName: String =
                 }
             }
         }
-        if (state.loading) item { BoardSkeleton(cards = 2) }
+        if (state.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
         if (!state.loading && visible.isEmpty()) item { EmptyBoard(
             if (returned) "Good things take teamwork" else "Your next good deed starts here",
             if (returned) "Reports move here after both people confirm the handover." else "Start from Home: choose I lost something or I found something to add your first report.", art = R.drawable.art_profile) }
@@ -170,16 +169,12 @@ fun MineScreen(state: MineUiState, onOpen: (Long) -> Unit, accountName: String =
         dismissButton = { TextButton({ recovery = false }) { Text("Cancel") } })
 }
 
-@Composable private fun ProfileCount(count: Int, label: String, modifier: Modifier, onHero: Boolean = false) {
-    val palette = FindItPalette.colors
-    Surface(modifier = modifier, shape = MaterialTheme.shapes.medium,
-        color = if (onHero) palette.onHero.copy(alpha = .12f) else MaterialTheme.colorScheme.surfaceContainerHigh) {
-        Column(Modifier.padding(vertical = 12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(count.toString(), style = MaterialTheme.typography.headlineMedium,
-                color = if (onHero) palette.onHero else MaterialTheme.colorScheme.primary)
-            Text(label, style = MaterialTheme.typography.labelMedium,
-                color = if (onHero) palette.onHero.copy(alpha = .9f) else MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 8.dp))
+@Composable private fun ProfileCount(count: Int, label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
+    val color by animateColorAsState(if (selected) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceContainerHigh, label = "Report selection")
+    Surface(onClick = onClick, modifier = modifier, shape = MaterialTheme.shapes.medium, color = color) {
+        Column(Modifier.padding(vertical = 12.dp).animateContentSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(count.toString(), style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.primary)
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurface, textAlign = TextAlign.Center, modifier = Modifier.padding(horizontal = 8.dp))
         }
     }
 }

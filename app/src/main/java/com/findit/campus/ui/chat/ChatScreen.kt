@@ -70,7 +70,6 @@ fun ChatScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
 @Composable
 fun ChatContent(state: ChatUiState, model: ChatActions, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val listState = rememberLazyListState()
-    val haptics = rememberFindItHaptics()
     var locationOpen by remember { mutableStateOf(false) }
     var locationRequest by remember { mutableStateOf<Boolean?>(null) }
     var meetingMapOpen by rememberSaveable { mutableStateOf(false) }
@@ -182,7 +181,7 @@ fun ChatContent(state: ChatUiState, model: ChatActions, onBack: () -> Unit, modi
         AlertDialog(onDismissRequest = { confirm = null }, title = { Text(if (kind == "check") "Confirm your item check?" else "Has the handover happened?") },
             text = { Text(if (kind == "check") "Confirm only after you have reviewed the other student's evidence and private answers. Similar photos alone do not prove ownership."
                 else "Confirm only after you have physically given or received the item. The other student must confirm too.") },
-            confirmButton = { TextButton({ if (kind == "return") haptics.confirm() else haptics.tick(); confirm = null; checkOpen = false; if (kind == "check") model.confirmSide() else model.confirmReturn() }) { Text("Confirm") } },
+            confirmButton = { TextButton({ confirm = null; checkOpen = false; if (kind == "check") model.confirmSide() else model.confirmReturn() }) { Text("Confirm") } },
             dismissButton = { TextButton({ confirm = null }) { Text("Keep checking") } })
     }
 }
@@ -300,7 +299,6 @@ fun InboxContent(conversations: List<ConversationSummary>, notifications: List<N
     onOpen: (Long) -> Unit, onMarkRead: () -> Unit, modifier: Modifier = Modifier, onOpenReport: (Long) -> Unit = {}, startAlerts: Boolean = false) {
     var alerts by rememberSaveable { mutableStateOf(startAlerts) }
     val feedback = LocalFeedback.current
-    val haptics = rememberFindItHaptics()
     ReadingPane(modifier) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { Brand() }
