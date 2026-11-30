@@ -166,8 +166,10 @@ fun ItemCard(
             .fillMaxWidth()
             .clickable(onClick = onClick),
         shape = MaterialTheme.shapes.large,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .65f)),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .4f)),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
+        tonalElevation = 1.dp,
+        shadowElevation = 0.dp,
     ) {
         Row(
             modifier = Modifier.padding(12.dp),
@@ -228,10 +230,10 @@ fun ItemCard(
                 if (onFound != null && item.type == ItemType.LOST && item.status == ItemStatus.OPEN) {
                     Button(
                         onClick = onFound,
-                        modifier = Modifier.padding(top = 4.dp),
+                        modifier = Modifier.padding(top = 4.dp).heightIn(min = 48.dp),
                         colors = ButtonDefaults.buttonColors(
                             containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = Color.White,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
                         ),
                     ) { Text("Found it") }
                 }
@@ -250,7 +252,7 @@ fun EmptyBoard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 12.dp, vertical = 28.dp),
+            .padding(horizontal = 16.dp, vertical = 32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -279,7 +281,9 @@ fun BoardItemCard(item: Item, onClick: () -> Unit, onAction: (() -> Unit)?, modi
     val colors = MaterialTheme.colorScheme
     Surface(onClick = onClick, modifier = modifier, shape = MaterialTheme.shapes.large,
         color = colors.surfaceContainerLow,
-        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = .65f))) {
+        tonalElevation = 1.dp,
+        shadowElevation = 0.dp,
+        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = .4f))) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Box {
                 ItemPhoto(item.photoPath, item.title, item.category, colors.tertiary,
