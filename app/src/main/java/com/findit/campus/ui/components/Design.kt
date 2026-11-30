@@ -28,9 +28,14 @@ import androidx.compose.ui.unit.sp
 import com.findit.campus.R
 
 @Composable
+fun BrandMark(modifier: Modifier = Modifier, contentDescription: String? = null) {
+    Image(painterResource(R.drawable.findit_mark), contentDescription, modifier)
+}
+
+@Composable
 fun Brand(modifier: Modifier = Modifier, subtitle: String = "Campus lost & found") {
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Image(painterResource(R.drawable.cutout_2_d511eb0ee341), null, Modifier.size(38.dp))
+        BrandMark(Modifier.size(38.dp))
         Column {
             Text("FindIt", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)

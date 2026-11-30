@@ -17,6 +17,8 @@ The feature graphic uses the app's existing welcome illustration and copy. Phone
 
 The app also has an adaptive launcher icon and Android launch screen. This folder is preparation, not a published listing. Tablet screenshots and a promotional video are not included.
 
+The new logo combines an emerald location pin, an ivory campus doorway and a periwinkle window. Its editable source is `brand/findit-mark.svg`. Run `python3 store/brand/generate.py` (requires ImageMagick) to regenerate the shared Android vector, adaptive foreground, themed monochrome icon and 512 × 512 Play Store icon. The feature graphic and screenshots retain the existing campus illustrations.
+
 Suggested app name: **FindIt Campus**
 
 Suggested short description: **Find lost campus belongings, connect privately, and return them with care.**

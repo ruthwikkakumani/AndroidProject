@@ -1,4 +1,8 @@
-<?xml version="1.0" encoding="utf-8"?>
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item><bitmap android:src="@drawable/findit_launcher_art" android:gravity="center" /></item>
-</layer-list>
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="22.0" android:translateY="22.0">
+        <path android:fillColor="#107957" android:pathData="M32 4C17.1 4 7 14.4 7 28C7 42.6 25.9 56.5 30.1 59.1Q32 60.5 33.9 59.1C38.1 56.5 57 42.6 57 28C57 14.4 46.9 4 32 4Z" android:fillType="nonZero" />
+        <path android:fillColor="#F9F9F4" android:pathData="M18 27L32 17L46 27Z" android:fillType="nonZero" />
+        <path android:fillColor="#F9F9F4" android:pathData="M21 29H43V42H36V35C36 32.8 34.2 31 32 31C29.8 31 28 32.8 28 35V42H21Z" android:fillType="nonZero" />
+        <path android:fillColor="#647BEA" android:pathData="M32 21L34.5 23.5L32 26L29.5 23.5Z" android:fillType="nonZero" />
+    </group>
+</vector>

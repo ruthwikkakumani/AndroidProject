@@ -6,15 +6,12 @@ import android.net.Uri
 import com.findit.campus.notifications.AlertDestination
 import com.findit.campus.ui.components.*
 import com.findit.campus.ui.chat.InboxViewModel
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import com.findit.campus.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -222,7 +219,7 @@ private fun FindItContent(widthClass: WindowWidthSizeClass, alert: AlertDestinat
     ) { padding ->
         Row(Modifier.padding(padding).fillMaxSize()) {
             if (showBar && wide) NavigationRail(header = {
-                Image(painterResource(R.drawable.cutout_2_d511eb0ee341), "FindIt", Modifier.padding(12.dp).size(34.dp))
+                BrandMark(Modifier.padding(12.dp).size(34.dp), "FindIt")
                 FloatingActionButton({ navController.navigate(Routes.post()) }, Modifier.padding(8.dp)) {
                     Icon(Icons.Filled.Add, "Report a lost item")
                 }
