@@ -13,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
-import com.findit.campus.R
 
 /** One accessible row pattern for account menus and campus shortcuts. */
 @Composable
@@ -22,8 +21,8 @@ fun CampusAction(icon: ImageVector, title: String, subtitle: String, onClick: ()
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .65f))) {
         Row(Modifier.padding(14.dp).heightIn(min = 48.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer) {
-                Icon(icon, null, Modifier.padding(11.dp).size(22.dp), tint = MaterialTheme.colorScheme.primary)
+            Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.surfaceContainer) {
+                Icon(icon, contentDescription = null, modifier = Modifier.padding(10.dp).size(20.dp), tint = MaterialTheme.colorScheme.primary)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(title, style = MaterialTheme.typography.titleSmall)
@@ -39,7 +38,7 @@ fun CampusAction(icon: ImageVector, title: String, subtitle: String, onClick: ()
 fun CampusToolsSheet(onDismiss: () -> Unit, onScan: () -> Unit, onMap: () -> Unit, onMessages: () -> Unit) {
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(20.dp).navigationBarsPadding(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            IllustratedHeading("A little help.\nA faster return.", "Tools for finding clues and meeting safely.", R.drawable.art_profile)
+            ScreenHeader("Campus tools", "Find clues, open the map, or continue a private conversation.")
             CampusAction(Icons.Outlined.DocumentScanner, "AI photo clues", "Read labels and recognise objects on your device", { onDismiss(); onScan() })
             CampusAction(Icons.Outlined.Map, "Explore campus map", "Nearby reports, your location and walking directions", { onDismiss(); onMap() })
             CampusAction(Icons.AutoMirrored.Outlined.Chat, "Private messages", "Share evidence, a contact or a meeting plan", { onDismiss(); onMessages() })

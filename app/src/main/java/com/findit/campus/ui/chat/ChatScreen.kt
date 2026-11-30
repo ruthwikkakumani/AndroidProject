@@ -32,7 +32,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.findit.campus.R
 import com.findit.campus.data.local.*
 import com.findit.campus.ui.components.*
 import com.findit.campus.ui.format.formatWhen
@@ -99,20 +98,25 @@ fun ChatContent(state: ChatUiState, model: ChatActions, onBack: () -> Unit, modi
         }
         IconButton({ checkOpen = true }, enabled = state.thread != null) { Icon(Icons.Outlined.VerifiedUser, "Ownership checks") }
     }) }, bottomBar = {
-        if (state.thread != null) Surface(shadowElevation = 3.dp) {
-            Row(Modifier.imePadding().navigationBarsPadding().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                FilledTonalIconButton({ attachmentsOpen = true }, enabled = !state.busy) { Icon(Icons.Outlined.AddCircleOutline, "Message attachments") }
-                OutlinedTextField(state.draft, model.onDraft, Modifier.weight(1f), placeholder = { Text("Message privately") }, maxLines = 4, shape = MaterialTheme.shapes.large,
-                    colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent))
-                FilledIconButton(model.send, enabled = state.draft.isNotBlank() && !state.busy) { Icon(Icons.AutoMirrored.Filled.Send, "Send message") }
+        if (state.thread != null) Surface(color = MaterialTheme.colorScheme.background, shadowElevation = 0.dp) {
+            Column {
+                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Row(Modifier.imePadding().navigationBarsPadding().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilledTonalIconButton({ attachmentsOpen = true }, Modifier.size(48.dp), enabled = !state.busy) { Icon(Icons.Outlined.AddCircleOutline, "Message attachments") }
+                    OutlinedTextField(state.draft, model.onDraft, Modifier.weight(1f), placeholder = { Text("Message privately") }, maxLines = 4, shape = MaterialTheme.shapes.medium,
+                        colors = OutlinedTextFieldDefaults.colors(unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                            unfocusedBorderColor = androidx.compose.ui.graphics.Color.Transparent,
+                            focusedBorderColor = androidx.compose.ui.graphics.Color.Transparent))
+                    FilledIconButton(model.send, Modifier.size(48.dp), enabled = state.draft.isNotBlank() && !state.busy) { Icon(Icons.AutoMirrored.Filled.Send, "Send message") }
+                }
             }
         }
     }) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {
             state.item?.let { report ->
                 Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.medium,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .65f)),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
                     Row(Modifier.clickable { checkOpen = true }.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         ItemPhoto(report.photoPath, report.title, report.category, MaterialTheme.colorScheme.tertiary, Modifier.size(48.dp))
@@ -191,8 +195,8 @@ fun ChatContent(state: ChatUiState, model: ChatActions, onBack: () -> Unit, modi
 private fun MessageBubble(message: MessageEntity, mine: Boolean, delivery: String, onLocation: () -> Unit, now: Long, modifier: Modifier = Modifier) {
     Column(modifier.fillMaxWidth(), horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
         Surface(Modifier.widthIn(max = 320.dp).animateContentSize(),
-            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomEnd = if (mine) 6.dp else 20.dp, bottomStart = if (mine) 20.dp else 6.dp),
-            border = if (mine) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .65f)),
+            shape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp, bottomEnd = if (mine) 4.dp else 16.dp, bottomStart = if (mine) 16.dp else 4.dp),
+            border = if (mine) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             color = if (mine) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow) {
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 message.photoPath?.let { ItemPhoto(it, "shared evidence", "Other", MaterialTheme.colorScheme.tertiary, Modifier.fillMaxWidth().height(170.dp)) }
@@ -303,8 +307,7 @@ fun InboxContent(conversations: List<ConversationSummary>, notifications: List<N
     val haptics = rememberFindItHaptics()
     ReadingPane(modifier) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        item { Brand() }
-        item { IllustratedHeading("Messages &\nhappy returns", "Keep every conversation and item check in one place.", R.drawable.art_messages) }
+        item { ScreenHeader("Messages", "Private conversations and return checks, in one place.", eyebrow = "Inbox") }
         item {
             SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
                 SegmentedButton(!alerts, { alerts = false }, SegmentedButtonDefaults.itemShape(0, 2)) { Text("Messages") }
@@ -312,11 +315,11 @@ fun InboxContent(conversations: List<ConversationSummary>, notifications: List<N
             }
         }
         if (alerts) {
-            if (notifications.isEmpty()) item { EmptyBoard("All caught up", "Matches, replies, and return requests will appear here.", art = R.drawable.art_messages) }
+            if (notifications.isEmpty()) item { EmptyBoard("All caught up", "Matches, replies, and return requests will appear here.", icon = Icons.Outlined.NotificationsNone) }
             else item { TextButton({ onMarkRead(); feedback("Alerts marked as read") }, Modifier.fillMaxWidth()) { Text("Mark all as read") } }
             items(notifications, key = { it.id }) { alert ->
                 Surface(onClick = { if (alert.threadId != null) onOpen(alert.threadId) else alert.itemId?.let(onOpenReport) }, modifier = Modifier.animateItem(), shape = MaterialTheme.shapes.medium,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .65f)), color = if (alert.read) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.primaryContainer) {
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), color = if (alert.read) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.primaryContainer) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Icon(if (alert.threadId != null) Icons.Outlined.ChatBubbleOutline else Icons.Outlined.NotificationsActive, null,
@@ -330,10 +333,10 @@ fun InboxContent(conversations: List<ConversationSummary>, notifications: List<N
                 }
             }
         } else {
-            if (conversations.isEmpty()) item { EmptyBoard("Every reunion starts with hello", "Tap Found it on a lost report, or This is mine on a found report, to start a private conversation.", art = R.drawable.art_messages) }
+            if (conversations.isEmpty()) item { EmptyBoard("No conversations yet", "Tap Found it on a lost report, or This is mine on a found report, to start a private conversation.", icon = Icons.Outlined.ChatBubbleOutline) }
             items(conversations, key = { it.id }) { chat ->
                 Surface(onClick = { onOpen(chat.id) }, modifier = Modifier.animateItem(), shape = MaterialTheme.shapes.large,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .65f)), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), color = MaterialTheme.colorScheme.surfaceContainerLow) {
                     Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                         ItemPhoto(chat.photoPath, chat.title, "Other", MaterialTheme.colorScheme.tertiary, Modifier.size(56.dp))
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {

@@ -26,7 +26,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.findit.campus.BuildConfig
-import com.findit.campus.R
 import com.findit.campus.location.distanceMeters
 import com.findit.campus.model.ItemType
 import com.findit.campus.ui.components.*
@@ -43,6 +42,7 @@ fun MapScreen(state: MapUiState, onFocus: (MapFocus) -> Unit, onType: (ItemType?
         "FindIt uses your position while this map is open. Precise access improves your walking trail.",
         "Enable location in Settings to see your position. Report pins remain available.")
     val feedback = LocalFeedback.current
+    val haptics = rememberFindItHaptics()
     val context = LocalContext.current
     var clearDialog by remember { mutableStateOf(false) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -62,13 +62,12 @@ fun MapScreen(state: MapUiState, onFocus: (MapFocus) -> Unit, onType: (ItemType?
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    if (!compact) Text("CAMPUS EXPLORER", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    if (!compact) Text("Campus", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     Text("Around your campus", style = if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall,
                         modifier = Modifier.semantics { heading() })
                     if (!compact) Text("Find the pin. Retrace your steps.", style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (!compact) Illustration(R.drawable.art_map, Modifier.size(72.dp))
             }
             LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 item { FilterChip(state.focus == MapFocus.NEAR_ME, { if (granted) onFocus(MapFocus.NEAR_ME) else ask() },
@@ -81,7 +80,7 @@ fun MapScreen(state: MapUiState, onFocus: (MapFocus) -> Unit, onType: (ItemType?
             }
             val trailControl: @Composable (Modifier) -> Unit = { controlModifier ->
                 TrailControls(state.trail, state.fix?.let { String.format(Locale.US, "%.6f, %.6f", it.latitude, it.longitude) },
-                    { if (granted) { onToggleTrail(); feedback(if (state.trail.recording) "Walking trail paused" else "Walking trail started") } else ask() },
+                    { if (granted) { haptics.tick(); onToggleTrail(); feedback(if (state.trail.recording) "Walking trail paused" else "Walking trail started") } else ask() },
                     { clearDialog = true }, controlModifier)
             }
             val mapContent: @Composable (Modifier) -> Unit = { mapModifier ->

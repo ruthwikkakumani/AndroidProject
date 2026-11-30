@@ -5,7 +5,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.Stroke
-import com.findit.campus.R
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Badge
@@ -93,11 +91,11 @@ fun TypeBadge(type: ItemType, status: ItemStatus, modifier: Modifier = Modifier)
         modifier = modifier.semantics { contentDescription = label },
         color = container,
         contentColor = content,
-        shape = RoundedCornerShape(999.dp),
+        shape = RoundedCornerShape(6.dp),
     ) {
         Text(
             text = label,
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
             style = MaterialTheme.typography.labelMedium,
         )
     }
@@ -125,7 +123,7 @@ fun ItemPhoto(
     }
     Box(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(12.dp))
             .background(tint.copy(alpha = 0.18f)),
         contentAlignment = Alignment.Center,
     ) {
@@ -166,9 +164,9 @@ fun ItemCard(
             .fillMaxWidth()
             .clickable(onClick = onClick),
         shape = MaterialTheme.shapes.large,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .4f)),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        tonalElevation = 1.dp,
+        tonalElevation = 0.dp,
         shadowElevation = 0.dp,
     ) {
         Row(
@@ -247,16 +245,18 @@ fun EmptyBoard(
     title: String,
     body: String,
     modifier: Modifier = Modifier,
-    art: Int = R.drawable.art_discover,
+    icon: ImageVector = Icons.Outlined.Category,
 ) {
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 32.dp),
+            .padding(horizontal = 8.dp, vertical = 28.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Illustration(art, modifier = Modifier.height(110.dp))
+        Surface(shape = RoundedCornerShape(12.dp), color = MaterialTheme.colorScheme.surfaceContainer) {
+            Icon(icon, contentDescription = null, modifier = Modifier.padding(14.dp).size(24.dp), tint = MaterialTheme.colorScheme.primary)
+        }
         Text(title, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.semantics { heading() })
         Text(
             body,
@@ -279,33 +279,38 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 @Composable
 fun BoardItemCard(item: Item, onClick: () -> Unit, onAction: (() -> Unit)?, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
+    val haptics = rememberFindItHaptics()
     Surface(onClick = onClick, modifier = modifier, shape = MaterialTheme.shapes.large,
         color = colors.surfaceContainerLow,
-        tonalElevation = 1.dp,
+        tonalElevation = 0.dp,
         shadowElevation = 0.dp,
-        border = BorderStroke(1.dp, colors.outlineVariant.copy(alpha = .4f))) {
+        border = BorderStroke(1.dp, colors.outlineVariant)) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Box {
                 ItemPhoto(item.photoPath, item.title, item.category, colors.tertiary,
-                    Modifier.fillMaxWidth().height(148.dp))
-                TypeBadge(item.type, item.status, Modifier.padding(6.dp))
+                    Modifier.fillMaxWidth().height(132.dp))
+                TypeBadge(item.type, item.status, Modifier.padding(8.dp))
             }
             Text(item.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.Place, null, Modifier.size(13.dp), tint = colors.onSurfaceVariant)
-                Text(item.zoneName.ifBlank { "Campus" }, style = MaterialTheme.typography.bodySmall,
-                    color = colors.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-            Text(formatWhen(item.createdAt), style = MaterialTheme.typography.labelSmall, color = colors.onSurfaceVariant)
+            Text(
+                listOf(item.zoneName.ifBlank { "Campus" }, formatWhen(item.createdAt)).joinToString(" · "),
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onSurfaceVariant,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
             if (onAction != null && item.status == ItemStatus.OPEN) {
-                Button(onClick = onAction, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    contentPadding = androidx.compose.foundation.layout.PaddingValues(6.dp),
-                    shape = RoundedCornerShape(12.dp)) {
-                    Text(if (item.type == ItemType.LOST) "Found it" else "This is mine", style = MaterialTheme.typography.labelMedium)
+                Button(
+                    onClick = { haptics.tick(); onAction() },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    shape = MaterialTheme.shapes.small,
+                ) {
+                    Text(if (item.type == ItemType.LOST) "Found it" else "This is mine", style = MaterialTheme.typography.labelLarge)
                 }
             } else {
                 TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
-                    Text(if (item.status == ItemStatus.REUNITED) "View return" else "View report", style = MaterialTheme.typography.labelMedium)
+                    Text(if (item.status == ItemStatus.REUNITED) "View return" else "View report", style = MaterialTheme.typography.labelLarge)
                 }
             }
         }

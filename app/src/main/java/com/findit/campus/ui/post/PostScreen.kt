@@ -1,8 +1,13 @@
 package com.findit.campus.ui.post
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Label
@@ -14,7 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
-import com.findit.campus.R
 import com.findit.campus.model.ItemType
 import com.findit.campus.ui.components.*
 import com.findit.campus.ui.format.formatFull
@@ -75,7 +79,12 @@ fun PostScreen(state: PostUiState, onType: (ItemType) -> Unit, onTitle: (String)
         }) { padding ->
         ReadingPane(Modifier.padding(padding)) {
         LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            item { IllustratedHeading(if (lost) "Let's bring\nit back." else "Someone's\nmissing this.", if (lost) "A clear photo and a few details make all the difference." else "Help its owner recognize it. Keep unique details private.", R.drawable.art_report) }
+            item {
+                ScreenHeader(
+                    if (lost) "Let's bring it back." else "Someone is missing this.",
+                    if (lost) "A clear photo and a few details make all the difference." else "Help its owner recognize it. Keep unique details private.",
+                )
+            }
             item { WorkflowSteps(listOf("Photo", "Details", "Location"),
                 if (form.zoneName.isNotBlank()) 2 else if (form.title.isNotBlank()) 1 else 0) }
             item { FormCard {
@@ -179,36 +188,53 @@ private fun PostSuccessScreen(
     modifier: Modifier = Modifier,
 ) {
     val haptics = rememberFindItHaptics()
-    LaunchedEffect(Unit) { haptics.confirm() }
+    val reduceMotion = com.findit.campus.ui.theme.reducedMotion()
+    val scale = remember { Animatable(if (reduceMotion) 1f else 0.86f) }
+    LaunchedEffect(reduceMotion) {
+        haptics.confirm()
+        if (!reduceMotion) scale.animateTo(1f, spring(dampingRatio = 0.72f, stiffness = androidx.compose.animation.core.Spring.StiffnessMediumLow))
+    }
     BackHandler(onBack = onHome)
     Scaffold(modifier, topBar = { PageTopBar("FindIt Campus", onHome) }) { padding ->
         ReadingPane(Modifier.padding(padding).fillMaxSize().navigationBarsPadding()) {
             Column(
-                Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp),
+                Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
-                FeaturePanel {
-                    Illustration(R.drawable.art_report, Modifier.fillMaxWidth().height(160.dp))
-                    Text(
-                        if (lost) "It's on the lost board." else "It's on the found board.",
-                        style = MaterialTheme.typography.headlineMedium,
-                    )
-                    Text(
-                        when {
-                            savedOnPhone && lost ->
-                                "Saved on this phone. Connect your account from Home if you want classmates to help look."
-                            savedOnPhone ->
-                                "Saved on this phone. Connect your account from Home if you want the owner to reach you."
-                            lost ->
-                                "Classmates can help you look. You'll hear from them in Messages if someone thinks they found it."
-                            else ->
-                                "The owner can reach you privately in Messages."
-                        },
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = LocalContentColor.current.copy(alpha = .82f),
-                    )
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.primaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                ) {
+                    Column(Modifier.padding(24.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Icon(
+                            Icons.Outlined.CheckCircle,
+                            contentDescription = null,
+                            modifier = Modifier.size(36.dp).graphicsLayer {
+                                scaleX = scale.value
+                                scaleY = scale.value
+                            },
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            if (lost) "It's on the lost board." else "It's on the found board.",
+                            style = MaterialTheme.typography.headlineMedium,
+                        )
+                        Text(
+                            when {
+                                savedOnPhone && lost ->
+                                    "Saved on this phone. Connect your account from Home if you want classmates to help look."
+                                savedOnPhone ->
+                                    "Saved on this phone. Connect your account from Home if you want the owner to reach you."
+                                lost ->
+                                    "Classmates can help you look. You'll hear from them in Messages if someone thinks they found it."
+                                else ->
+                                    "The owner can reach you privately in Messages."
+                            },
+                            style = MaterialTheme.typography.bodyLarge,
+                        )
+                    }
                 }
-                Spacer(Modifier.weight(1f))
                 Button({ haptics.tick(); onView() }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
                     Text("View report")
                 }
