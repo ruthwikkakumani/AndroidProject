@@ -59,7 +59,8 @@ internal fun rememberMeetingClock(): Long {
 
 @Composable
 internal fun LiveDot(live: Boolean, color: Color = MaterialTheme.colorScheme.primary) {
-    val scale = if (live) {
+    val reduceMotion = com.findit.campus.ui.theme.reducedMotion()
+    val scale = if (live && !reduceMotion) {
         val transition = rememberInfiniteTransition(label = "Live location")
         val pulse by transition.animateFloat(.8f, 1.25f, infiniteRepeatable(tween(1000), RepeatMode.Reverse), label = "Location pulse")
         pulse

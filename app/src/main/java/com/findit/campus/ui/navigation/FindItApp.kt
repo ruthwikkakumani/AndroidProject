@@ -6,25 +6,18 @@ import android.net.Uri
 import com.findit.campus.notifications.AlertDestination
 import com.findit.campus.ui.components.*
 import com.findit.campus.ui.chat.InboxViewModel
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
-import com.findit.campus.R
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Box
@@ -223,18 +216,12 @@ private fun FindItContent(widthClass: WindowWidthSizeClass, alert: AlertDestinat
             }
         },
         bottomBar = {
-            if (showBar && !wide) {
-              Surface(Modifier.padding(horizontal = 12.dp).padding(top = 6.dp, bottom = 8.dp).navigationBarsPadding(),
-                  shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow,
-                  border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .4f)), tonalElevation = 2.dp, shadowElevation = 2.dp) {
-                CampusNavigationBar(route, unread, ::openTab)
-              }
-            }
+            if (showBar && !wide) CampusNavigationBar(route, unread, ::openTab)
         },
     ) { padding ->
         Row(Modifier.padding(padding).fillMaxSize()) {
             if (showBar && wide) NavigationRail(header = {
-                Image(painterResource(R.drawable.cutout_2_d511eb0ee341), "FindIt", Modifier.padding(12.dp).size(34.dp))
+                Mark(Modifier.padding(12.dp))
                 FloatingActionButton({ tabHaptics.tick(); navController.navigate(Routes.post()) }, Modifier.padding(8.dp)) {
                     Icon(Icons.Filled.Add, "Report a lost item")
                 }
@@ -459,8 +446,10 @@ internal fun androidx.navigation.NavHostController.openCampusTab(target: String,
 
 @Composable
 internal fun CampusNavigationBar(route: String, unread: Int = 0, onTab: (String) -> Unit) {
-    NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, tonalElevation = 0.dp,
-        windowInsets = WindowInsets(0, 0, 0, 0), modifier = Modifier.heightIn(min = 80.dp)) {
+    Column {
+        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        NavigationBar(containerColor = MaterialTheme.colorScheme.background, tonalElevation = 0.dp,
+            modifier = Modifier.heightIn(min = 80.dp)) {
         tabs.forEach { tab ->
             val haptics = rememberFindItHaptics()
             NavigationBarItem(selected = route == tab.route || (tab.route == Routes.INBOX && route == Routes.ALERTS),
@@ -471,6 +460,7 @@ internal fun CampusNavigationBar(route: String, unread: Int = 0, onTab: (String)
                     indicatorColor = MaterialTheme.colorScheme.primaryContainer,
                     unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant))
+        }
         }
     }
 }

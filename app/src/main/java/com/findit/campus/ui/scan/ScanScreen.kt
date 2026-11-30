@@ -29,7 +29,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.findit.campus.ui.components.*
 import kotlin.math.roundToInt
@@ -78,11 +77,11 @@ fun ScanScreen(state: ScanUiState, onText: (String) -> Unit, onPhoto: (Bitmap) -
                         }
                     }
                     PhotoActions(onPhoto = { photoError = null; onPhoto(it) }, onError = { photoError = it }, enabled = !state.busy,
-                        cameraLabel = if (state.photo == null) "Take photo" else "Retake photo", onDarkSurface = true)
+                        cameraLabel = if (state.photo == null) "Take photo" else "Retake photo")
                     AnimatedVisibility(state.busy, enter = fadeIn(), exit = fadeOut()) {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            LinearProgressIndicator(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.inversePrimary,
-                                trackColor = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = .15f))
+                            LinearProgressIndicator(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.primary,
+                                trackColor = MaterialTheme.colorScheme.surfaceContainerHighest)
                             Text("Recognizing objects and reading visible writing…", style = MaterialTheme.typography.bodySmall)
                         }
                     }
@@ -196,8 +195,8 @@ private fun ScanPhoto(photo: Bitmap, busy: Boolean) {
         Surface(Modifier.align(Alignment.TopStart).padding(10.dp), shape = MaterialTheme.shapes.small,
             color = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = .94f),
             contentColor = MaterialTheme.colorScheme.onSurface) {
-            Text("YOUR PHOTO", Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-                style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold)
+            Text("Your photo", Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
+                style = MaterialTheme.typography.labelMedium)
         }
         Viewfinder(Modifier.fillMaxSize().padding(8.dp))
         if (busy) {
@@ -228,7 +227,7 @@ private fun ScanHelpStep(icon: ImageVector, title: String, body: String) {
 /** A quiet camera frame. Motion is reserved for an actual scan in progress. */
 @Composable
 private fun Viewfinder(modifier: Modifier) {
-    val color = MaterialTheme.colorScheme.inverseOnSurface.copy(alpha = .55f)
+    val color = MaterialTheme.colorScheme.onSurface.copy(alpha = .45f)
     Canvas(modifier) {
         val inset = 8.dp.toPx()
         val length = 22.dp.toPx()

@@ -1,15 +1,9 @@
 package com.findit.campus.ui.auth
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.*
@@ -17,53 +11,48 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.findit.campus.R
 import com.findit.campus.ui.components.*
-import com.findit.campus.ui.theme.FindItPalette
+import com.findit.campus.ui.theme.FindItSpace
 
 @Composable
 fun WelcomeScreen(onCreate: () -> Unit, onLogin: () -> Unit, modifier: Modifier = Modifier) {
     val haptics = rememberFindItHaptics()
-    val palette = FindItPalette.colors
-    val hero = Brush.verticalGradient(listOf(palette.heroStart, palette.heroEnd, MaterialTheme.colorScheme.background))
-    Box(modifier.fillMaxSize().background(hero)) {
-    Column(Modifier.fillMaxSize().navigationBarsPadding()) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = 24.dp, vertical = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Image(painterResource(R.drawable.cutout_2_d511eb0ee341), null, Modifier.size(48.dp))
-                Column {
-                    Text("FindIt", style = MaterialTheme.typography.headlineMedium, color = palette.onHero, fontWeight = FontWeight.Bold)
-                    Text("Campus lost & found", style = MaterialTheme.typography.labelLarge, color = palette.onHero.copy(alpha = .8f))
-                }
-            }
-            Illustration(R.drawable.art_welcome, Modifier.fillMaxWidth().height(188.dp))
-            Text("Your things.\nBack where they belong.", style = MaterialTheme.typography.displaySmall, color = palette.onHero)
-            Text("Lost on campus? A little help can bring it home.", style = MaterialTheme.typography.bodyLarge,
-                color = palette.onHero.copy(alpha = .86f))
+    Column(
+        modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding()
+            .padding(horizontal = FindItSpace.lg, vertical = FindItSpace.lg),
+        verticalArrangement = Arrangement.spacedBy(FindItSpace.lg),
+    ) {
+        Wordmark(subtitle = "Campus lost & found")
+        Column(verticalArrangement = Arrangement.spacedBy(FindItSpace.sm)) {
+            Text(
+                "Your things.\nBack where they belong.",
+                style = MaterialTheme.typography.displaySmall,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                "Lost on campus? Post a report, connect with a student, and check the item together before it goes home.",
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
-        Surface(shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), color = MaterialTheme.colorScheme.background,
-            shadowElevation = 12.dp) {
-            Column(Modifier.padding(horizontal = 24.dp, vertical = 22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                WorkflowSteps(listOf("Report", "Connect", "Reunite"), 0)
-                Text("Share an item, connect with a student, and check it together before returning it.",
-                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Button({ haptics.confirm(); onCreate() }, Modifier.fillMaxWidth().heightIn(min = 54.dp).testTag("welcome_create")) { Text("Create account") }
-                OutlinedButton({ haptics.tick(); onLogin() }, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("welcome_login")) { Text("I already have an account") }
-                TrustNote("Private conversations. Thoughtful checks. Happier reunions.")
-            }
+        WorkflowSteps(listOf("Report", "Connect", "Reunite"), 0)
+        Button({ haptics.confirm(); onCreate() }, Modifier.fillMaxWidth().heightIn(min = FindItSpace.touchLg).testTag("welcome_create")) {
+            Text("Create account")
         }
-    }
+        OutlinedButton({ haptics.tick(); onLogin() }, Modifier.fillMaxWidth().heightIn(min = FindItSpace.touchLg).testTag("welcome_login")) {
+            Text("I already have an account")
+        }
+        TrustNote("Private conversations. Both people confirm the return.")
     }
 }
 
@@ -71,9 +60,9 @@ fun WelcomeScreen(onCreate: () -> Unit, onLogin: () -> Unit, modifier: Modifier 
 private fun AccountLayout(title: String, body: String, onBack: () -> Unit, modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
     Scaffold(modifier, topBar = { PageTopBar("FindIt Campus", onBack) }) { padding ->
         ReadingPane(Modifier.padding(padding).fillMaxSize().imePadding()) {
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)) {
-            IllustratedHeading(title, body, R.drawable.art_welcome)
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            ScreenHeader(title, body)
             FormCard(content = content)
             TrustNote("Use the same campus name as your classmates to share the same board.")
             Spacer(Modifier.height(16.dp))

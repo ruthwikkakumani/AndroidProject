@@ -1,6 +1,6 @@
 # FindIt Campus
 
-A Kotlin Android college project for finding and returning campus belongings. The app uses an ivory, dark teal and emerald interface with original illustrations, animated navigation, a branded launch screen, floating navigation and draggable return-check sheets. Sign-in, Home, reports, item details, maps, conversations, Scan and Profile share responsive controls, readable typography and consistent cards.
+A Kotlin Android college project for finding and returning campus belongings. The interface is a stone-and-ink Material 3 system with one pine accent, light and dark themes, and the same type, spacing, and controls on sign-in, Home, reports, item details, maps, conversations, Scan, and Profile. See [the design system](docs/DESIGN_SYSTEM.md).
 
 - Create an account, then log in. Your saved session opens the dashboard on later launches until you log out.
 - Search separate Lost and Found boards. **Report** posts a lost item; the Found board has its own posting action.

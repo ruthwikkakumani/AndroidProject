@@ -1,16 +1,20 @@
 package com.findit.campus.ui.components
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.findit.campus.ui.theme.FindItSpace
 import com.findit.campus.ui.theme.findItSpec
@@ -21,9 +25,10 @@ fun FeaturePanel(modifier: Modifier = Modifier, content: @Composable ColumnScope
     val colors = MaterialTheme.colorScheme
     Surface(
         modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.extraLarge,
-        color = colors.inverseSurface,
-        contentColor = colors.inverseOnSurface,
+        shape = MaterialTheme.shapes.large,
+        color = colors.surfaceContainerLow,
+        contentColor = colors.onSurface,
+        border = BorderStroke(1.dp, colors.outlineVariant),
         tonalElevation = 0.dp,
         shadowElevation = 0.dp,
     ) {
@@ -50,31 +55,33 @@ fun ScreenHeader(title: String, subtitle: String, modifier: Modifier = Modifier,
 @Composable
 fun SectionHeading(icon: ImageVector, title: String, step: String? = null) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FindItSpace.xs)) {
-        Surface(shape = MaterialTheme.shapes.small, color = MaterialTheme.colorScheme.primaryContainer) {
-            Icon(icon, null, Modifier.padding(9.dp).size(20.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
-        }
+        Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
         Text(title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).semantics { heading() })
         step?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
     }
 }
 
-/** The state is supplied by the screen; this is progress information, not a second navigation. */
+/** Goal-gradient for a multi-step task. Informational only — not a second set of controls. */
 @Composable
 fun WorkflowSteps(labels: List<String>, active: Int, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         labels.forEachIndexed { index, label ->
-            val color by animateColorAsState(if (index <= active) MaterialTheme.colorScheme.primary
-                else MaterialTheme.colorScheme.outline, findItSpec(), label = "workflow step")
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Surface(shape = CircleShape, color = if (index <= active) MaterialTheme.colorScheme.primaryContainer
-                    else MaterialTheme.colorScheme.surfaceContainer) {
-                    Box(Modifier.size(26.dp), contentAlignment = Alignment.Center) {
-                        Text((index + 1).toString(), style = MaterialTheme.typography.labelSmall, color = color)
-                    }
-                }
-                Text(label, style = MaterialTheme.typography.labelSmall, color = color,
-                    modifier = Modifier.weight(1f))
+            val reached = index <= active
+            val bar by animateColorAsState(
+                if (reached) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant,
+                findItSpec(),
+                label = "workflow step",
+            )
+            val ink = if (reached) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(2.dp)).background(bar))
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = ink,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
