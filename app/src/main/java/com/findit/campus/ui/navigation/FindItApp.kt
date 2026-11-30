@@ -208,8 +208,7 @@ private fun FindItContent(widthClass: WindowWidthSizeClass, alert: AlertDestinat
             val haptics = rememberFindItHaptics()
             val reduceMotion = reducedMotion()
             AnimatedVisibility(
-                visible = !wide && (route == Routes.MINE || (route == Routes.DISCOVER &&
-                    homeState.items.any { it.type == (homeState.type ?: ItemType.LOST) })),
+                visible = !wide && route == Routes.MINE,
                 enter = if (reduceMotion) fadeIn() else scaleIn() + fadeIn(),
                 exit = if (reduceMotion) fadeOut() else scaleOut() + fadeOut(),
             ) {
@@ -366,13 +365,12 @@ private fun FindItContent(widthClass: WindowWidthSizeClass, alert: AlertDestinat
             ) {
                 val model: PostViewModel = viewModel()
                 val state by model.uiState.collectAsStateWithLifecycle()
+                var postedId by remember { mutableStateOf<Long?>(null) }
                 LaunchedEffect(model) {
                     model.eventsFlow.collect { event ->
                         if (event is PostEvent.Saved) {
+                            postedId = event.id
                             homeViewModel.openHome(model.uiState.value.form.type)
-                            navController.openCampusTab(Routes.DISCOVER, Routes.DISCOVER)
-                            feedback(if (signedIn.remoteUid == null) "Saved on this phone. Connect your account to share it."
-                                else "Report saved. Uploading to your campus…")
                         }
                     }
                 }
@@ -395,6 +393,14 @@ private fun FindItContent(widthClass: WindowWidthSizeClass, alert: AlertDestinat
                     onViewDuplicate = { id -> navController.navigate(Routes.detail(id)) },
                     onConsumeMessage = model::consumeMessage,
                     onBack = { navController.popBackStack() },
+                    postedId = postedId,
+                    savedOnPhone = signedIn.remoteUid == null,
+                    onViewPosted = { id ->
+                        navController.navigate(Routes.detail(id)) {
+                            popUpTo(Routes.DISCOVER)
+                        }
+                    },
+                    onFinished = { navController.openCampusTab(Routes.DISCOVER, Routes.DISCOVER) },
                 )
             }
             composable(

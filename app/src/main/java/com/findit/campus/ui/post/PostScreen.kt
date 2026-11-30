@@ -29,9 +29,20 @@ fun PostScreen(state: PostUiState, onType: (ItemType) -> Unit, onTitle: (String)
     onContact: (String) -> Unit, onPlaceName: (String) -> Unit, onPrivateDetail: (String) -> Unit,
     onUseLocation: () -> Unit, onPhoto: (android.graphics.Bitmap) -> Unit, onClearPhoto: () -> Unit,
     onSave: (Boolean) -> Unit, onDismissDuplicate: () -> Unit, onViewDuplicate: (Long) -> Unit,
-    onConsumeMessage: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier, onReadPhoto: () -> Unit = {}) {
+    onConsumeMessage: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier, onReadPhoto: () -> Unit = {},
+    postedId: Long? = null, savedOnPhone: Boolean = false, onViewPosted: (Long) -> Unit = {}, onFinished: () -> Unit = {}) {
     val form = state.form
     val lost = form.type == ItemType.LOST
+    if (postedId != null) {
+        PostSuccessScreen(
+            lost = lost,
+            savedOnPhone = savedOnPhone,
+            onView = { onViewPosted(postedId) },
+            onHome = onFinished,
+            modifier = modifier,
+        )
+        return
+    }
     var dateOpen by rememberSaveable { mutableStateOf(false) }; var categoryOpen by rememberSaveable { mutableStateOf(false) }
     var photoError by rememberSaveable { mutableStateOf<String?>(null) }; var leaveOpen by rememberSaveable { mutableStateOf(false) }
     var attempted by rememberSaveable { mutableStateOf(false) }
@@ -158,3 +169,53 @@ fun PostScreen(state: PostUiState, onType: (ItemType) -> Unit, onTitle: (String)
         confirmButton = { TextButton({ leaveOpen = false; onBack() }) { Text("Leave") } }, dismissButton = { TextButton({ leaveOpen = false }) { Text("Keep editing") } })
 }
 private fun Modifier.clickableCategory(action: () -> Unit) = this.then(Modifier.clickable(onClick = action))
+
+@Composable
+private fun PostSuccessScreen(
+    lost: Boolean,
+    savedOnPhone: Boolean,
+    onView: () -> Unit,
+    onHome: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptics = rememberFindItHaptics()
+    LaunchedEffect(Unit) { haptics.confirm() }
+    BackHandler(onBack = onHome)
+    Scaffold(modifier, topBar = { PageTopBar("FindIt Campus", onHome) }) { padding ->
+        ReadingPane(Modifier.padding(padding).fillMaxSize().navigationBarsPadding()) {
+            Column(
+                Modifier.fillMaxSize().padding(horizontal = 24.dp, vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp),
+            ) {
+                FeaturePanel {
+                    Illustration(R.drawable.art_report, Modifier.fillMaxWidth().height(160.dp))
+                    Text(
+                        if (lost) "It's on the lost board." else "It's on the found board.",
+                        style = MaterialTheme.typography.headlineMedium,
+                    )
+                    Text(
+                        when {
+                            savedOnPhone && lost ->
+                                "Saved on this phone. Connect your account from Home if you want classmates to help look."
+                            savedOnPhone ->
+                                "Saved on this phone. Connect your account from Home if you want the owner to reach you."
+                            lost ->
+                                "Classmates can help you look. You'll hear from them in Messages if someone thinks they found it."
+                            else ->
+                                "The owner can reach you privately in Messages."
+                        },
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = LocalContentColor.current.copy(alpha = .82f),
+                    )
+                }
+                Spacer(Modifier.weight(1f))
+                Button({ haptics.tick(); onView() }, Modifier.fillMaxWidth().heightIn(min = 52.dp)) {
+                    Text("View report")
+                }
+                OutlinedButton(onHome, Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                    Text("Back to Home")
+                }
+            }
+        }
+    }
+}

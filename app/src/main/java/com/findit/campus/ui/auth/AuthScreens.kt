@@ -1,7 +1,10 @@
 package com.findit.campus.ui.auth
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -14,37 +17,51 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.*
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.findit.campus.R
 import com.findit.campus.ui.components.*
+import com.findit.campus.ui.theme.FindItPalette
 
 @Composable
 fun WelcomeScreen(onCreate: () -> Unit, onLogin: () -> Unit, modifier: Modifier = Modifier) {
     val haptics = rememberFindItHaptics()
-    ReadingPane(modifier.fillMaxSize().navigationBarsPadding()) {
-    Column(Modifier.fillMaxSize()) {
-        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 24.dp),
+    val palette = FindItPalette.colors
+    val hero = Brush.verticalGradient(listOf(palette.heroStart, palette.heroEnd, MaterialTheme.colorScheme.background))
+    Box(modifier.fillMaxSize().background(hero)) {
+    Column(Modifier.fillMaxSize().navigationBarsPadding()) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).statusBarsPadding().padding(horizontal = 24.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp)) {
-            Brand()
-            FeaturePanel {
-                Illustration(R.drawable.art_welcome, Modifier.fillMaxWidth().height(200.dp))
-                Text("Your things.\nBack where they belong.", style = MaterialTheme.typography.headlineLarge)
-                Text("Lost on campus? A little help can bring it home.", style = MaterialTheme.typography.bodyLarge,
-                    color = LocalContentColor.current.copy(alpha = .78f))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Image(painterResource(R.drawable.cutout_2_d511eb0ee341), null, Modifier.size(48.dp))
+                Column {
+                    Text("FindIt", style = MaterialTheme.typography.headlineMedium, color = palette.onHero, fontWeight = FontWeight.Bold)
+                    Text("Campus lost & found", style = MaterialTheme.typography.labelLarge, color = palette.onHero.copy(alpha = .8f))
+                }
             }
-            WorkflowSteps(listOf("Report", "Connect", "Reunite"), 0)
-            Text("Share an item, connect with a student, and check it together before returning it.",
-                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Illustration(R.drawable.art_welcome, Modifier.fillMaxWidth().height(188.dp))
+            Text("Your things.\nBack where they belong.", style = MaterialTheme.typography.displaySmall, color = palette.onHero)
+            Text("Lost on campus? A little help can bring it home.", style = MaterialTheme.typography.bodyLarge,
+                color = palette.onHero.copy(alpha = .86f))
         }
-        Column(Modifier.padding(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Button({ haptics.confirm(); onCreate() }, Modifier.fillMaxWidth().heightIn(min = 54.dp).testTag("welcome_create")) { Text("Create account") }
-            OutlinedButton({ haptics.tick(); onLogin() }, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("welcome_login")) { Text("I already have an account") }
-            TrustNote("Private conversations. Thoughtful checks. Happier reunions.")
+        Surface(shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp), color = MaterialTheme.colorScheme.background,
+            shadowElevation = 12.dp) {
+            Column(Modifier.padding(horizontal = 24.dp, vertical = 22.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                WorkflowSteps(listOf("Report", "Connect", "Reunite"), 0)
+                Text("Share an item, connect with a student, and check it together before returning it.",
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Button({ haptics.confirm(); onCreate() }, Modifier.fillMaxWidth().heightIn(min = 54.dp).testTag("welcome_create")) { Text("Create account") }
+                OutlinedButton({ haptics.tick(); onLogin() }, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("welcome_login")) { Text("I already have an account") }
+                TrustNote("Private conversations. Thoughtful checks. Happier reunions.")
+            }
         }
     }
     }

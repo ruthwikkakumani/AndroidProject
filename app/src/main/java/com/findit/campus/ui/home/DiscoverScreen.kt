@@ -1,6 +1,9 @@
 package com.findit.campus.ui.home
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.*
@@ -12,6 +15,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
@@ -24,8 +29,9 @@ import com.findit.campus.R
 import com.findit.campus.data.CampusCatalog
 import com.findit.campus.model.ItemType
 import com.findit.campus.ui.components.*
+import com.findit.campus.ui.theme.FindItPalette
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 fun DiscoverScreen(
     state: HomeUiState, expanded: Boolean,
@@ -50,14 +56,41 @@ fun DiscoverScreen(
         contentPadding = PaddingValues(start = gutter, end = gutter, top = 12.dp, bottom = 100.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         item(span = { GridItemSpan(maxLineSpan) }) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Brand(Modifier.weight(1f), campusName.ifBlank { "Campus lost & found" })
-                IconButton(onClick = onInbox) {
-                    BadgedBox(badge = { if (unreadCount > 0) Badge { Text(if (unreadCount > 99) "99+" else unreadCount.toString()) } }) {
-                        Icon(Icons.Outlined.Notifications, "Notifications")
+            val palette = FindItPalette.colors
+            HeroBanner {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.cutout_2_d511eb0ee341), null, Modifier.size(38.dp))
+                        Column {
+                            Text("FindIt", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = palette.onHero)
+                            Text(campusName.ifBlank { "Campus lost & found" }, style = MaterialTheme.typography.labelSmall,
+                                color = palette.onHero.copy(alpha = .8f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                    IconButton(onClick = onInbox) {
+                        BadgedBox(badge = { if (unreadCount > 0) Badge { Text(if (unreadCount > 99) "99+" else unreadCount.toString()) } }) {
+                            Icon(Icons.Outlined.Notifications, "Notifications", tint = palette.onHero)
+                        }
+                    }
+                    IconButton(onClick = onProfile, modifier = Modifier.semantics { contentDescription = "Open your profile" }) { Avatar(displayName) }
+                }
+                Text("A little help. A happy return.", style = MaterialTheme.typography.headlineLarge, color = palette.onHero, fontWeight = FontWeight.Bold)
+                Text("Find what you lost, or help someone get their day back.", style = MaterialTheme.typography.bodyLarge,
+                    color = palette.onHero.copy(alpha = .86f))
+                BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val reportLost = { onPostLost?.invoke() ?: onType(ItemType.LOST) }
+                    if (maxWidth < 320.dp * LocalDensity.current.fontScale) {
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            HomeReportAction(false, reportLost, Modifier.fillMaxWidth(), onHero = true)
+                            HomeReportAction(true, onPostFound, Modifier.fillMaxWidth(), onHero = true)
+                        }
+                    } else {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            HomeReportAction(false, reportLost, Modifier.weight(1f), onHero = true)
+                            HomeReportAction(true, onPostFound, Modifier.weight(1f), onHero = true)
+                        }
                     }
                 }
-                IconButton(onClick = onProfile, modifier = Modifier.semantics { contentDescription = "Open your profile" }) { Avatar(displayName) }
             }
         }
         syncMessage?.takeIf { it.isNotBlank() }?.let { message -> item(span = { GridItemSpan(maxLineSpan) }) {
@@ -73,46 +106,6 @@ fun DiscoverScreen(
             }
         } }
         item(span = { GridItemSpan(maxLineSpan) }) {
-            IllustratedHeading("A little help. A happy return.", "Find what you lost, or help someone get their day back.", R.drawable.cutout_9_392e3d4c8b06, action = {
-                BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    val reportLost = { onPostLost?.invoke() ?: onType(ItemType.LOST) }
-                    if (maxWidth < 320.dp * LocalDensity.current.fontScale) {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            HomeReportAction(false, reportLost, Modifier.fillMaxWidth())
-                            HomeReportAction(true, onPostFound, Modifier.fillMaxWidth())
-                        }
-                    } else {
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            HomeReportAction(false, reportLost, Modifier.weight(1f))
-                            HomeReportAction(true, onPostFound, Modifier.weight(1f))
-                        }
-                    }
-                }
-            })
-        }
-        item(span = { GridItemSpan(maxLineSpan) }) {
-            BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val shortcuts = listOf(
-                    Triple(Icons.Outlined.DocumentScanner, "Scan an item", onScan),
-                    Triple(Icons.Outlined.Map, "Campus map", onMap),
-                    Triple(Icons.Outlined.ChatBubbleOutline, "Messages", onMessages)
-                )
-                if (maxWidth < 320.dp * LocalDensity.current.fontScale) {
-                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                        shortcuts.forEach { (icon, label, action) ->
-                            HomeShortcut(icon, label, action, Modifier.fillMaxWidth(), compact = true)
-                        }
-                    }
-                } else {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        shortcuts.forEach { (icon, label, action) ->
-                            HomeShortcut(icon, label, action, Modifier.weight(1f))
-                        }
-                    }
-                }
-            }
-        }
-        item(span = { GridItemSpan(maxLineSpan) }) {
             OutlinedTextField(state.query, onQuery, Modifier.fillMaxWidth(),
                 placeholder = { Text("Search items or campus places", style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -127,9 +120,9 @@ fun DiscoverScreen(
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search))
         }
         item(span = { GridItemSpan(maxLineSpan) }) {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { FilterChip(state.category == null, { onCategory(null) }, shape = CircleShape, label = { Text("All items") }) }
-                items((state.categories + CampusCatalog.categoryNames).distinct()) { category ->
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FilterChip(state.category == null, { onCategory(null) }, shape = CircleShape, label = { Text("All items") })
+                (state.categories + CampusCatalog.categoryNames).distinct().forEach { category ->
                     FilterChip(state.category == category, { onCategory(if (state.category == category) null else category) },
                         shape = CircleShape, label = { Text(category) }, leadingIcon = { Icon(categoryIcon(category), null, Modifier.size(16.dp)) })
                 }
@@ -151,13 +144,6 @@ fun DiscoverScreen(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(if (boardType == ItemType.LOST) "Help bring it home" else "Looking for its owner", style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
                 Text("${visible.size} ${if (visible.size == 1) "report" else "reports"}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-        if (boardType == ItemType.FOUND) {
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                FilledTonalButton(onClick = onPostFound, modifier = Modifier.fillMaxWidth()) {
-                    Icon(Icons.Outlined.Add, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text("Post an item you found")
-                }
             }
         }
         state.error?.let { message -> item(span = { GridItemSpan(maxLineSpan) }) { Notice(message, error = true) } }
@@ -200,35 +186,21 @@ fun DiscoverScreen(
 }
 
 @Composable
-private fun HomeShortcut(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
-    val content: @Composable () -> Unit = {
-        Icon(icon, null, Modifier.size(23.dp), tint = MaterialTheme.colorScheme.primary)
-        Text(label, style = MaterialTheme.typography.labelMedium,
-            textAlign = if (compact) androidx.compose.ui.text.style.TextAlign.Start else androidx.compose.ui.text.style.TextAlign.Center)
-    }
-    Surface(onClick = onClick, modifier = modifier.heightIn(min = if (compact) 56.dp else 82.dp), shape = MaterialTheme.shapes.large,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        tonalElevation = 1.dp, shadowElevation = 0.dp,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .4f))) {
-        if (compact) {
-            Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)) { content() }
-        } else {
-            Column(Modifier.padding(horizontal = 6.dp, vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)) { content() }
-        }
-    }
-}
-
-@Composable
-private fun HomeReportAction(found: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun HomeReportAction(found: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, onHero: Boolean = false) {
     val haptics = rememberFindItHaptics()
+    val palette = FindItPalette.colors
     val content: @Composable RowScope.() -> Unit = {
         Icon(if (found) Icons.Outlined.Add else Icons.Outlined.Search, null, Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
         Text(if (found) "I found something" else "I lost something")
     }
     val go = { haptics.tick(); onClick() }
-    if (found) OutlinedButton(go, modifier.heightIn(min = 48.dp), content = content)
-    else Button(go, modifier.heightIn(min = 48.dp), content = content)
+    if (found) OutlinedButton(go, modifier.heightIn(min = 48.dp),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = if (onHero) palette.onHero else MaterialTheme.colorScheme.primary),
+        border = BorderStroke(1.dp, if (onHero) palette.onHero.copy(alpha = .7f) else MaterialTheme.colorScheme.outline),
+        content = content)
+    else Button(go, modifier.heightIn(min = 48.dp),
+        colors = if (onHero) ButtonDefaults.buttonColors(containerColor = Color.White, contentColor = palette.heroStart)
+        else ButtonDefaults.buttonColors(),
+        content = content)
 }
