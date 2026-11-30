@@ -95,7 +95,7 @@ fun MineScreen(state: MineUiState, onOpen: (Long) -> Unit, accountName: String =
                 }
             }
         }
-        if (state.loading) item { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+        if (state.loading) item { BoardSkeleton(cards = 2) }
         if (!state.loading && visible.isEmpty()) item { EmptyBoard(
             if (returned) "Good things take teamwork" else "Your next good deed starts here",
             if (returned) "Reports move here after both people confirm the handover." else "Start from Home: choose I lost something or I found something to add your first report.", art = R.drawable.art_profile) }

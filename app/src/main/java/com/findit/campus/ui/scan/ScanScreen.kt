@@ -41,6 +41,7 @@ fun ScanScreen(state: ScanUiState, onText: (String) -> Unit, onPhoto: (Bitmap) -
     var photoError by remember { mutableStateOf<String?>(null) }
     var showHelp by rememberSaveable { mutableStateOf(false) }
     val feedback = LocalFeedback.current
+    val haptics = rememberFindItHaptics()
     ReadingPane(modifier) {
         LazyColumn(Modifier.fillMaxSize().testTag("scan_list"),
             contentPadding = PaddingValues(20.dp, 16.dp, 20.dp, 24.dp),
@@ -136,7 +137,7 @@ fun ScanScreen(state: ScanUiState, onText: (String) -> Unit, onPhoto: (Bitmap) -
                         leadingIcon = { Icon(Icons.Outlined.Search, null) })
                     Text("Edit the writing or choose an item clue above. Keep private ID numbers out of public reports.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Button({ onUseText(state.text) }, Modifier.fillMaxWidth().heightIn(min = 50.dp),
+                    Button({ haptics.confirm(); onUseText(state.text) }, Modifier.fillMaxWidth().heightIn(min = 50.dp),
                         enabled = state.text.isNotBlank() && !state.busy) {
                         Icon(Icons.Outlined.PostAdd, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
                         Text("Use in a lost report")

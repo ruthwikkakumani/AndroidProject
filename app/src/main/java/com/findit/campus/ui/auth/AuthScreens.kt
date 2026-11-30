@@ -25,23 +25,27 @@ import com.findit.campus.ui.components.*
 
 @Composable
 fun WelcomeScreen(onCreate: () -> Unit, onLogin: () -> Unit, modifier: Modifier = Modifier) {
+    val haptics = rememberFindItHaptics()
     ReadingPane(modifier.fillMaxSize().navigationBarsPadding()) {
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp),
-        verticalArrangement = Arrangement.spacedBy(20.dp)) {
-        Brand()
-        FeaturePanel {
-            Illustration(R.drawable.art_welcome, Modifier.fillMaxWidth().height(200.dp))
-            Text("Your things.\nBack where they belong.", style = MaterialTheme.typography.headlineLarge)
-            Text("Lost on campus? A little help can bring it home.", style = MaterialTheme.typography.bodyLarge,
-                color = LocalContentColor.current.copy(alpha = .78f))
+    Column(Modifier.fillMaxSize()) {
+        Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)) {
+            Brand()
+            FeaturePanel {
+                Illustration(R.drawable.art_welcome, Modifier.fillMaxWidth().height(200.dp))
+                Text("Your things.\nBack where they belong.", style = MaterialTheme.typography.headlineLarge)
+                Text("Lost on campus? A little help can bring it home.", style = MaterialTheme.typography.bodyLarge,
+                    color = LocalContentColor.current.copy(alpha = .78f))
+            }
+            WorkflowSteps(listOf("Report", "Connect", "Reunite"), 0)
+            Text("Share an item, connect with a student, and check it together before returning it.",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        WorkflowSteps(listOf("Report", "Connect", "Reunite"), 0)
-        Text("Share an item, connect with a student, and check it together before returning it.",
-            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.height(4.dp))
-        Button(onCreate, Modifier.fillMaxWidth().heightIn(min = 54.dp).testTag("welcome_create")) { Text("Create account") }
-        OutlinedButton(onLogin, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("welcome_login")) { Text("I already have an account") }
-        TrustNote("Private conversations. Thoughtful checks. Happier reunions.")
+        Column(Modifier.padding(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Button({ haptics.confirm(); onCreate() }, Modifier.fillMaxWidth().heightIn(min = 54.dp).testTag("welcome_create")) { Text("Create account") }
+            OutlinedButton({ haptics.tick(); onLogin() }, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("welcome_login")) { Text("I already have an account") }
+            TrustNote("Private conversations. Thoughtful checks. Happier reunions.")
+        }
     }
     }
 }
@@ -92,7 +96,8 @@ fun RegisterScreen(onBack: () -> Unit, onSubmit: (String, String, String, String
         PasswordInput(confirm, { confirm = it }, "Confirm password", "register_confirm")
         CampusField(campus, { campus = it }, Modifier.testTag("register_campus"))
         error?.let { Notice(it, Modifier.testTag("register_error"), true) }
-        Button({ focus.clearFocus(); onSubmit(name, email, password, confirm, campus) }, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("register_submit"), enabled = !busy) {
+        val haptics = rememberFindItHaptics()
+        Button({ focus.clearFocus(); haptics.confirm(); onSubmit(name, email, password, confirm, campus) }, Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("register_submit"), enabled = !busy) {
             Text(if (busy) "Creating account…" else "Create account")
         }
         TextButton(onLogin, Modifier.fillMaxWidth().testTag("register_go_login"), enabled = !busy) { Text("Already a member? Log in") }
@@ -104,7 +109,8 @@ fun LoginScreen(onBack: () -> Unit, onSubmit: (String, String) -> Unit, onCreate
     error: String?, notice: String? = null, modifier: Modifier = Modifier, busy: Boolean = false, onGoogleToken: ((String) -> Unit)? = null, onGoogleError: (String) -> Unit = {}) {
     var email by rememberSaveable { mutableStateOf("") }; var password by rememberSaveable { mutableStateOf("") }
     val focus = LocalFocusManager.current
-    val submit = { if (!busy) { focus.clearFocus(); onSubmit(email, password) } }
+    val haptics = rememberFindItHaptics()
+    val submit = { if (!busy) { focus.clearFocus(); haptics.confirm(); onSubmit(email, password) } }
     AccountLayout("Good to see\nyou again.", "Your campus is ready to help. Let's find what you're missing.", onBack, modifier) {
         Text("Log in", style = MaterialTheme.typography.titleLarge)
         onGoogleToken?.let { GoogleSignInButton(!busy, it, onGoogleError); HorizontalDivider(); Text("Or use your email", style = MaterialTheme.typography.labelLarge) }
@@ -127,7 +133,8 @@ fun ForgotPasswordScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     AccountLayout("Let's get\nyou back in.", "Enter your account email to request a password reset.", onBack, modifier) {
         OutlinedTextField(email, { email = it }, Modifier.fillMaxWidth(), label = { Text("Email address") }, leadingIcon = { Icon(Icons.Outlined.AlternateEmail, null) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email))
         notice?.let { Notice(it) }
-        Button({ model.resetPassword(email) { notice = it } }, Modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = !busy && email.isNotBlank()) { Text(if (busy) "Sending…" else "Send reset email") }
+        val haptics = rememberFindItHaptics()
+        Button({ haptics.tick(); model.resetPassword(email) { notice = it } }, Modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = !busy && email.isNotBlank()) { Text(if (busy) "Sending…" else "Send reset email") }
     }
 }
 
@@ -143,7 +150,8 @@ fun GoogleCampusScreen(draft: com.findit.campus.data.GoogleProfileDraft, busy: B
             label = { Text("Full name") }, leadingIcon = { Icon(Icons.Outlined.PersonOutline, null) }, singleLine = true, shape = MaterialTheme.shapes.small)
         CampusField(campus, { campus = it })
         error?.let { Notice(it, error = true) }
-        Button({ onSubmit(name, campus) }, Modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = !busy) {
+        val haptics = rememberFindItHaptics()
+        Button({ haptics.confirm(); onSubmit(name, campus) }, Modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = !busy) {
             Text(if (busy) "Joining campus…" else "Join my campus")
         }
     }

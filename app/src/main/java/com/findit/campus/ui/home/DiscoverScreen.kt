@@ -61,13 +61,14 @@ fun DiscoverScreen(
             }
         }
         syncMessage?.takeIf { it.isNotBlank() }?.let { message -> item(span = { GridItemSpan(maxLineSpan) }) {
-            Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(if (onConnect != null) Icons.Outlined.CloudOff else Icons.Outlined.CloudSync, null, Modifier.size(20.dp))
+            if (onConnect != null) {
+                OfflineBanner(message, actionLabel = "Connect account", onAction = onConnect)
+            } else {
+                Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer) {
+                    Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.CloudSync, null, Modifier.size(20.dp))
                         Text(message, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                     }
-                    onConnect?.let { Button(it) { Text("Connect account") } }
                 }
             }
         } }
@@ -160,7 +161,7 @@ fun DiscoverScreen(
             }
         }
         state.error?.let { message -> item(span = { GridItemSpan(maxLineSpan) }) { Notice(message, error = true) } }
-        if (state.loading) item(span = { GridItemSpan(maxLineSpan) }) { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+        if (state.loading) item(span = { GridItemSpan(maxLineSpan) }) { BoardSkeleton() }
         if (!state.loading && visible.isEmpty()) {
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -207,7 +208,8 @@ private fun HomeShortcut(icon: androidx.compose.ui.graphics.vector.ImageVector, 
     }
     Surface(onClick = onClick, modifier = modifier.heightIn(min = if (compact) 56.dp else 82.dp), shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
+        tonalElevation = 1.dp, shadowElevation = 0.dp,
+        border = androidx.compose.foundation.BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .4f))) {
         if (compact) {
             Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp)) { content() }
@@ -220,11 +222,13 @@ private fun HomeShortcut(icon: androidx.compose.ui.graphics.vector.ImageVector, 
 
 @Composable
 private fun HomeReportAction(found: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val haptics = rememberFindItHaptics()
     val content: @Composable RowScope.() -> Unit = {
         Icon(if (found) Icons.Outlined.Add else Icons.Outlined.Search, null, Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))
         Text(if (found) "I found something" else "I lost something")
     }
-    if (found) OutlinedButton(onClick, modifier.heightIn(min = 48.dp), content = content)
-    else Button(onClick, modifier.heightIn(min = 48.dp), content = content)
+    val go = { haptics.tick(); onClick() }
+    if (found) OutlinedButton(go, modifier.heightIn(min = 48.dp), content = content)
+    else Button(go, modifier.heightIn(min = 48.dp), content = content)
 }

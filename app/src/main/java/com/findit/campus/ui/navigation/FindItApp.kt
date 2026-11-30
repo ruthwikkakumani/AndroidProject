@@ -92,6 +92,12 @@ import com.findit.campus.ui.post.PostScreen
 import com.findit.campus.ui.post.PostViewModel
 import com.findit.campus.ui.scan.ScanScreen
 import com.findit.campus.ui.scan.ScanViewModel
+import com.findit.campus.ui.theme.findItEnter
+import com.findit.campus.ui.theme.findItExit
+import com.findit.campus.ui.theme.findItPopEnter
+import com.findit.campus.ui.theme.findItPopExit
+import com.findit.campus.ui.theme.findItTween
+import com.findit.campus.ui.theme.reducedMotion
 
 private object Routes {
     const val DISCOVER = "discover"
@@ -163,6 +169,11 @@ private fun FindItContent(widthClass: WindowWidthSizeClass, alert: AlertDestinat
     val notifications by inbox.notifications.collectAsStateWithLifecycle()
     val unread = notifications.count { !it.read }
     val feedback = LocalFeedback.current
+    val tabHaptics = rememberFindItHaptics()
+    val enterMotion = findItEnter()
+    val exitMotion = findItExit()
+    val popEnterMotion = findItPopEnter()
+    val popExitMotion = findItPopExit()
     val homeViewModel: HomeViewModel = viewModel()
     val homeState by homeViewModel.uiState.collectAsStateWithLifecycle()
     val sync by homeViewModel.syncState.collectAsStateWithLifecycle()
@@ -194,14 +205,16 @@ private fun FindItContent(widthClass: WindowWidthSizeClass, alert: AlertDestinat
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbar) { FeedbackSnackbar(it) } },
         floatingActionButton = {
+            val haptics = rememberFindItHaptics()
+            val reduceMotion = reducedMotion()
             AnimatedVisibility(
                 visible = !wide && (route == Routes.MINE || (route == Routes.DISCOVER &&
                     homeState.items.any { it.type == (homeState.type ?: ItemType.LOST) })),
-                enter = scaleIn() + fadeIn(),
-                exit = scaleOut() + fadeOut(),
+                enter = if (reduceMotion) fadeIn() else scaleIn() + fadeIn(),
+                exit = if (reduceMotion) fadeOut() else scaleOut() + fadeOut(),
             ) {
                 ExtendedFloatingActionButton(
-                    onClick = { navController.navigate(Routes.post()) },
+                    onClick = { haptics.tick(); navController.navigate(Routes.post()) },
                     icon = { Icon(Icons.Filled.Add, contentDescription = null) },
                     text = { Text("Report") },
                     containerColor = MaterialTheme.colorScheme.primary,
@@ -214,7 +227,7 @@ private fun FindItContent(widthClass: WindowWidthSizeClass, alert: AlertDestinat
             if (showBar && !wide) {
               Surface(Modifier.padding(horizontal = 12.dp).padding(top = 6.dp, bottom = 8.dp).navigationBarsPadding(),
                   shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow,
-                  border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .4f)), shadowElevation = 4.dp) {
+                  border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .4f)), tonalElevation = 2.dp, shadowElevation = 2.dp) {
                 CampusNavigationBar(route, unread, ::openTab)
               }
             }
@@ -223,7 +236,7 @@ private fun FindItContent(widthClass: WindowWidthSizeClass, alert: AlertDestinat
         Row(Modifier.padding(padding).fillMaxSize()) {
             if (showBar && wide) NavigationRail(header = {
                 Image(painterResource(R.drawable.cutout_2_d511eb0ee341), "FindIt", Modifier.padding(12.dp).size(34.dp))
-                FloatingActionButton({ navController.navigate(Routes.post()) }, Modifier.padding(8.dp)) {
+                FloatingActionButton({ tabHaptics.tick(); navController.navigate(Routes.post()) }, Modifier.padding(8.dp)) {
                     Icon(Icons.Filled.Add, "Report a lost item")
                 }
             }) {
@@ -238,10 +251,10 @@ private fun FindItContent(widthClass: WindowWidthSizeClass, alert: AlertDestinat
             navController = navController,
             startDestination = Routes.DISCOVER,
             modifier = Modifier.fillMaxSize(),
-            enterTransition = { fadeIn(tween(200)) + slideInHorizontally(tween(240)) { it / 12 } },
-            exitTransition = { fadeOut(tween(150)) },
-            popEnterTransition = { fadeIn(tween(200)) },
-            popExitTransition = { fadeOut(tween(150)) + slideOutHorizontally(tween(200)) { it / 12 } },
+            enterTransition = { enterMotion },
+            exitTransition = { exitMotion },
+            popEnterTransition = { popEnterMotion },
+            popExitTransition = { popExitMotion },
         ) {
             composable(Routes.DISCOVER) {
                 DiscoverScreen(
@@ -443,8 +456,9 @@ internal fun CampusNavigationBar(route: String, unread: Int = 0, onTab: (String)
     NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainerLow, tonalElevation = 0.dp,
         windowInsets = WindowInsets(0, 0, 0, 0), modifier = Modifier.heightIn(min = 80.dp)) {
         tabs.forEach { tab ->
+            val haptics = rememberFindItHaptics()
             NavigationBarItem(selected = route == tab.route || (tab.route == Routes.INBOX && route == Routes.ALERTS),
-                onClick = { onTab(tab.route) }, icon = { TabIcon(tab, route, unread) }, label = { Text(tab.label, style = MaterialTheme.typography.labelMedium) },
+                onClick = { haptics.tick(); onTab(tab.route) }, icon = { TabIcon(tab, route, unread) }, label = { Text(tab.label, style = MaterialTheme.typography.labelMedium) },
                 colors = androidx.compose.material3.NavigationBarItemDefaults.colors(
                     selectedIconColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     selectedTextColor = MaterialTheme.colorScheme.primary,
@@ -458,7 +472,7 @@ internal fun CampusNavigationBar(route: String, unread: Int = 0, onTab: (String)
 @Composable
 private fun TabIcon(tab: Tab, route: String, unread: Int) {
     val selected = route == tab.route || (tab.route == Routes.INBOX && route == Routes.ALERTS)
-    val scale by animateFloatAsState(if (selected) 1.08f else 1f, tween(220), label = "tab selection")
+    val scale by animateFloatAsState(if (selected) 1.08f else 1f, findItTween(), label = "tab selection")
     val iconModifier = Modifier.graphicsLayer { scaleX = scale; scaleY = scale }
         .semantics { if (tab.route == Routes.INBOX) stateDescription = "$unread unread alerts" }
     BadgedBox(badge = { if (tab.route == Routes.INBOX && unread > 0) Badge { Text(if (unread > 99) "99+" else unread.toString()) } }) {
@@ -484,7 +498,13 @@ private fun AuthFlow(session: SessionViewModel) {
         return
     }
     ReadingPane {
-    NavHost(navController = navController, startDestination = "welcome", modifier = Modifier.statusBarsPadding()) {
+    val enterMotion = findItEnter()
+    val exitMotion = findItExit()
+    val popEnterMotion = findItPopEnter()
+    val popExitMotion = findItPopExit()
+    NavHost(navController = navController, startDestination = "welcome", modifier = Modifier.statusBarsPadding(),
+        enterTransition = { enterMotion }, exitTransition = { exitMotion },
+        popEnterTransition = { popEnterMotion }, popExitTransition = { popExitMotion }) {
         composable("welcome") {
             WelcomeScreen(
                 onCreate = { navController.navigate("register") },
