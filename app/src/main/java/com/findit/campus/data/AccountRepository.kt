@@ -79,18 +79,27 @@ class AccountRepository(private val database: FindItDatabase, private val cloud:
                 val user = cloud.auth!!.createUserWithEmailAndPassword(normalized, password).awaitResult().user
                     ?: return AuthResult.Rejected("Account creation could not be completed.")
                 val id = stableId(user.uid)
-                cloud.store!!.collection("profiles").document(user.uid).set(mapOf(
-                    "uid" to user.uid,
-                    "localId" to id, "displayName" to name.trim(), "campusName" to campus.trim(),
-                    "campusKey" to campusKey(campus),
-                )).awaitResult()
+                try {
+                    cloud.store!!.collection("profiles").document(user.uid).set(mapOf(
+                        "uid" to user.uid,
+                        "localId" to id, "displayName" to name.trim(), "campusName" to campus.trim(),
+                        "campusKey" to campusKey(campus),
+                    )).awaitResult()
+                } catch (profileError: Exception) {
+                    // Never strand a Firebase login without the campus profile required to use it.
+                    runCatching { user.delete().awaitResult() }
+                        .onFailure { FindItLog.e("Incomplete account cleanup failed", it) }
+                    throw profileError
+                }
                 storeCredentials(id, name.trim(), normalized, password, campus.trim(), user.uid)
-                cloud.auth.signOut()
-                AuthResult.Created
+                accounts.saveSession(DeviceSessionEntity(accountId = id))
+                AuthResult.SignedIn(accounts.getById(id)!!.toAccount())
             } catch (cancelled: CancellationException) { throw cancelled }
-            catch (error: Exception) {
+            catch (_: FirebaseAuthUserCollisionException) {
+                AuthResult.Rejected("An account with that email already exists. Log in instead.")
+            } catch (error: Exception) {
                 FindItLog.e("Cloud registration failed", error)
-                AuthResult.Rejected("Account could not be created. Check your connection and Firebase setup; this email may already be registered.")
+                AuthResult.Rejected("Account could not be created. Check your connection and Firebase setup, then try again.")
             }
         }
         if (accounts.findByEmail(normalized) != null) {

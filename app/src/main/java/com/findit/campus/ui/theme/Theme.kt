@@ -53,6 +53,8 @@ private val LightColors = lightColorScheme(
     inversePrimary = Color(0xFF94E0BB),
     error = Color(0xFFB42318),
     onError = Color.White,
+    errorContainer = Color(0xFFFDECEA),
+    onErrorContainer = Color(0xFF7A150F),
 )
 
 private val DarkColors = darkColorScheme(
@@ -83,6 +85,8 @@ private val DarkColors = darkColorScheme(
     outlineVariant = Color(0xFF3B4A5F),
     error = Color(0xFFFFB4AB),
     onError = Color(0xFF690005),
+    errorContainer = Color(0xFF8C1D18),
+    onErrorContainer = Color(0xFFFFDAD6),
 )
 
 @Immutable
@@ -94,16 +98,22 @@ data class FindItColors(
     val onFound: Color,
     val foundContainer: Color,
     val reunion: Color,
+    val heroStart: Color,
+    val heroEnd: Color,
+    val onHero: Color,
 )
 
 private val LightExtra = FindItColors(
     lost = Color(0xFFB5473A),
     onLost = Color.White,
     lostContainer = Color(0xFFFDE8E4),
-    found = Color(0xFF148460),
+    found = Color(0xFF075E43),
     onFound = Color.White,
     foundContainer = Color(0xFFE7F5EE),
-    reunion = Color(0xFF148460),
+    reunion = Color(0xFF075E43),
+    heroStart = Color(0xFF063B2F),
+    heroEnd = Color(0xFF102A43),
+    onHero = Color.White,
 )
 
 private val DarkExtra = FindItColors(
@@ -114,20 +124,25 @@ private val DarkExtra = FindItColors(
     onFound = Color(0xFF003824),
     foundContainer = Color(0xFF163E36),
     reunion = Leaf,
+    heroStart = Color(0xFF021C16),
+    heroEnd = Color(0xFF071526),
+    onHero = Color(0xFFF4FAF7),
 )
 
 private val LocalFindItColors = staticCompositionLocalOf { LightExtra }
 
 private val FindItType = Typography(
+    displaySmall = TextStyle(fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.7).sp),
     headlineLarge = TextStyle(fontSize = 32.sp, lineHeight = 38.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.6).sp),
     headlineMedium = TextStyle(fontSize = 26.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, letterSpacing = (-0.4).sp),
+    headlineSmall = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.2).sp),
     titleLarge = TextStyle(fontSize = 22.sp, lineHeight = 28.sp, fontWeight = FontWeight.SemiBold),
-    titleMedium = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
-    titleSmall = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.SemiBold),
-    bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 22.sp),
-    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 21.sp),
-    bodySmall = TextStyle(fontSize = 12.sp, lineHeight = 16.sp),
-    labelLarge = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium),
+    titleMedium = TextStyle(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold),
+    titleSmall = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold),
+    bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 24.sp),
+    bodyMedium = TextStyle(fontSize = 14.sp, lineHeight = 22.sp),
+    bodySmall = TextStyle(fontSize = 12.sp, lineHeight = 18.sp),
+    labelLarge = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium),
     labelMedium = TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium),
     labelSmall = TextStyle(fontSize = 11.sp, lineHeight = 15.sp, letterSpacing = .3.sp, fontWeight = FontWeight.SemiBold),
 )

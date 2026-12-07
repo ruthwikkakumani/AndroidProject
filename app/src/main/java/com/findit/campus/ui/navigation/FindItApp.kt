@@ -1,7 +1,5 @@
 package com.findit.campus.ui.navigation
 
-import com.findit.campus.model.ItemType
-
 import android.net.Uri
 import com.findit.campus.notifications.AlertDestination
 import com.findit.campus.ui.components.*
@@ -192,8 +190,7 @@ private fun FindItContent(widthClass: WindowWidthSizeClass, alert: AlertDestinat
         snackbarHost = { SnackbarHost(snackbar) { FeedbackSnackbar(it) } },
         floatingActionButton = {
             AnimatedVisibility(
-                visible = !wide && (route == Routes.MINE || (route == Routes.DISCOVER &&
-                    homeState.items.any { it.type == (homeState.type ?: ItemType.LOST) })),
+                visible = !wide && route == Routes.MINE,
                 enter = scaleIn() + fadeIn(),
                 exit = scaleOut() + fadeOut(),
             ) {
@@ -274,9 +271,6 @@ private fun FindItContent(widthClass: WindowWidthSizeClass, alert: AlertDestinat
                         else -> null
                     },
                     onConnect = if (signedIn.remoteUid == null || sync.error?.startsWith("Sign in online") == true) ({ connectOpen = true }) else null,
-                    onScan = { openTab(Routes.SCAN) },
-                    onMap = { openTab(Routes.MAP) },
-                    onMessages = { openTab(Routes.INBOX) },
                 )
             }
             composable(Routes.MAP) {
@@ -304,6 +298,7 @@ private fun FindItContent(widthClass: WindowWidthSizeClass, alert: AlertDestinat
                     onPhoto = model::onPhoto,
                     onOpen = { navController.navigate(Routes.detail(it)) },
                     onUseText = { navController.navigate(Routes.post(it)) },
+                    onUseFound = { navController.navigate(Routes.post(it, kind = "FOUND")) },
                 )
             }
             composable(Routes.ALERTS) {
@@ -472,6 +467,10 @@ private fun AuthFlow(session: SessionViewModel) {
     val feedback = LocalFeedback.current
     val draft by session.googleDraft.collectAsStateWithLifecycle()
     val google: (String) -> Unit = { token -> session.google(token) { error = it } }
+    val openAuth: (String) -> Unit = { destination ->
+        error = null
+        navController.navigate(destination)
+    }
     if (draft != null) {
         ReadingPane(Modifier.statusBarsPadding()) {
             GoogleCampusScreen(draft!!, busy, error, { session.cancelGoogle(); error = null }) { name, campus ->
@@ -484,26 +483,30 @@ private fun AuthFlow(session: SessionViewModel) {
     NavHost(navController = navController, startDestination = "welcome", modifier = Modifier.statusBarsPadding()) {
         composable("welcome") {
             WelcomeScreen(
-                onCreate = { navController.navigate("register") },
-                onLogin = { navController.navigate("login") },
+                onCreate = { openAuth("register") },
+                onLogin = { openAuth("login") },
             )
         }
         composable("register") {
             RegisterScreen(
                 onBack = { navController.popBackStack() },
-                onLogin = { navController.navigate("login") },
+                onLogin = { openAuth("login") },
                 error = error,
                 busy = busy,
                 onGoogleToken = google,
                 onGoogleError = { error = it },
                 onSubmit = { name, email, password, confirm, campus ->
-                    session.register(name, email, password, confirm, campus) { message ->
+                    session.register(name, email, password, confirm, campus) { message, signedIn ->
                         if (message == null) {
                             error = null
-                            created = true
-                            feedback("Account created. Log in to continue.")
-                            navController.navigate("login") {
-                                popUpTo("welcome")
+                            if (signedIn) {
+                                feedback("Welcome to your campus")
+                            } else {
+                                created = true
+                                feedback("Account created. Log in to continue.")
+                                navController.navigate("login") {
+                                    popUpTo("welcome")
+                                }
                             }
                         } else {
                             error = message
@@ -515,8 +518,8 @@ private fun AuthFlow(session: SessionViewModel) {
         composable("login") {
             LoginScreen(
                 onBack = { navController.popBackStack() },
-                onCreate = { navController.navigate("register") },
-                onForgot = { navController.navigate("forgot") },
+                onCreate = { openAuth("register") },
+                onForgot = { openAuth("forgot") },
                 error = error,
                 busy = busy,
                 onGoogleToken = google,

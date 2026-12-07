@@ -61,10 +61,11 @@ class LiveCampusFlowTest {
                     assertEquals(it.account.remoteUid, db.itemDao().getById(migratedItemId!!)!!.ownerUid)
                 }
             } else {
-                assertTrue("Register cloud student", withTimeout(40_000) {
+                val registered = withTimeout(40_000) {
                     accounts.register("QA Student $index", email, password, password, campus)
-                } is AuthResult.Created)
-                withTimeout(30_000) { accounts.login(email, password) } as AuthResult.SignedIn
+                }
+                assertTrue("Register cloud student", registered is AuthResult.SignedIn)
+                registered as AuthResult.SignedIn
             }
             paths += "profiles/${account.account.remoteUid}"; saveManifest()
             sync.start(scope, accounts)

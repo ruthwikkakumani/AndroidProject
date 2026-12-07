@@ -1,6 +1,5 @@
 package com.findit.campus.ui.post
 
-import com.findit.campus.auth.sealSecret
 import com.findit.campus.data.local.ItemEntity
 import com.findit.campus.model.ItemStatus
 import com.findit.campus.model.ItemType
@@ -76,6 +75,6 @@ fun PostForm.toEntity(categoryId: Long, ownerId: Long): ItemEntity {
         isSample = false,
         ownerId = ownerId,
         hasCoordinates = pinned,
-        verificationSecret = privateDetail.trim().takeIf { it.isNotEmpty() }?.let(::sealSecret),
+        verificationSecret = null,
     )
 }

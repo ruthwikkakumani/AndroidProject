@@ -63,35 +63,41 @@ class ProfileToolsUiTest {
         compose.runOnIdle { assertTrue(messages) }
     }
 
-    @Test fun homeToolsRemainReachableAtNarrowWidthAndLargeText() {
-        var scanned = false
-        var mapped = false
+    @Test fun homeActionsRemainReachableAtNarrowWidthAndLargeText() {
+        var lost = false
+        var found = false
         var cleared = false
         compose.setContent { FindItTheme {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, 1.5f)) {
                 Surface(Modifier.width(320.dp).height(520.dp)) {
-                    DiscoverScreen(HomeUiState(loading = false, query = "Notebook"), false,
-                        { cleared = it.isEmpty() }, {}, {}, {}, {}, {}, {}, {}, {},
-                        displayName = "Alex Student", campusName = "A college name that needs room to wrap",
-                        onScan = { scanned = true }, onMap = { mapped = true })
+                    DiscoverScreen(
+                        state = HomeUiState(loading = false, query = "Notebook"),
+                        expanded = false,
+                        onQuery = { cleared = it.isEmpty() },
+                        onType = {},
+                        onOpenOnly = {},
+                        onCategory = {},
+                        onClear = {},
+                        onOpenItem = {},
+                        onSelect = {},
+                        onReunite = {},
+                        onDelete = {},
+                        displayName = "Alex Student",
+                        campusName = "A college name that needs room to wrap",
+                        onPostLost = { lost = true },
+                        onPostFound = { found = true },
+                    )
                 }
             }
         } }
+        compose.onNodeWithText("I lost something").performScrollTo().performClick()
+        compose.runOnIdle { assertTrue(lost) }
+        compose.onNodeWithText("I found something").performScrollTo().performClick()
+        compose.runOnIdle { assertTrue(found) }
         compose.onNodeWithTag("campus-board").performScrollToNode(hasContentDescription("Clear search"))
         compose.onNodeWithContentDescription("Clear search").performClick()
         compose.runOnIdle { assertTrue(cleared) }
-        scrollToHomeTool("Scan an item")
-        compose.onNodeWithText("Scan an item").performClick()
-        compose.runOnIdle { assertTrue(scanned) }
-        scrollToHomeTool("Campus map")
-        compose.onNodeWithText("Campus map").performClick()
-        compose.runOnIdle { assertTrue(mapped) }
-        scrollToHomeTool("Messages")
-        compose.onNodeWithText("Messages").assertIsDisplayed()
-        capture("home-tools-large-text")
-    }
-    private fun scrollToHomeTool(label: String) {
-        compose.onNodeWithTag("campus-board").performScrollToNode(hasText(label))
+        capture("home-actions-large-text")
     }
 }

@@ -2,6 +2,8 @@ package com.findit.campus.ui.post
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material.icons.Icons
@@ -17,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.findit.campus.R
 import com.findit.campus.model.ItemType
 import com.findit.campus.ui.components.*
-import com.findit.campus.ui.format.formatFull
+import com.findit.campus.ui.format.formatDate
 import com.findit.campus.ui.permission.*
 import java.util.Locale
 import kotlinx.coroutines.launch
@@ -37,6 +39,7 @@ fun PostScreen(state: PostUiState, onType: (ItemType) -> Unit, onTitle: (String)
     var attempted by rememberSaveable { mutableStateOf(false) }
     var reviewOpen by rememberSaveable { mutableStateOf(false) }
     val errors = if (attempted) postErrors(form) else PostErrors()
+    val feedback = LocalFeedback.current
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val review = {
@@ -102,13 +105,28 @@ fun PostScreen(state: PostUiState, onType: (ItemType) -> Unit, onTitle: (String)
                     if (form.placeLabel.isNotBlank()) Text(form.placeLabel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text("Only add your current pin if this is where the item was lost or found.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                OutlinedButton({ dateOpen = true }, Modifier.fillMaxWidth()) { Icon(Icons.Outlined.CalendarToday, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)); Text(formatFull(form.whenMillis)) }
+                if (state.likelyPlaces.isNotEmpty()) {
+                    Text("Fast picks from this campus", style = MaterialTheme.typography.labelLarge)
+                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        state.likelyPlaces.distinct().take(6).forEach { place ->
+                            AssistChip(onClick = { onPlaceName(place) }, label = { Text(place, maxLines = 1) },
+                                leadingIcon = { Icon(Icons.Outlined.Place, null, Modifier.size(16.dp)) })
+                        }
+                    }
+                }
+                OutlinedButton({ dateOpen = true }, Modifier.fillMaxWidth()) {
+                    Icon(Icons.Outlined.CalendarToday, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
+                    Text(if (form.whenMillis <= 0L) "Today · choose another date" else formatDate(form.whenMillis))
+                }
+                Text("Only the day is needed. If you do not choose one, today is used.",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 errors.date?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
             } }
             item { FormCard {
-                SectionHeading(Icons.Outlined.VerifiedUser, "Keep one detail private")
-                OutlinedTextField(form.privateDetail, onPrivateDetail, Modifier.fillMaxWidth(), label = { Text("Unique detail (optional)") }, shape = MaterialTheme.shapes.small, supportingText = { Text("A mark or identifier only you know. Hidden from the board.") })
-                TrustNote("Students contact you through private messages. Both of you check evidence before confirming the return.")
+                SectionHeading(Icons.Outlined.VerifiedUser, "Private evidence stays in chat")
+                Text("Do not post serial numbers, ID card details, or unique marks on the public board.",
+                    style = MaterialTheme.typography.bodyMedium)
+                TrustNote("After someone messages you, ask for photo evidence and details only the owner would know. Both students verify before confirming handover.")
             } }
         }
     }
@@ -122,18 +140,22 @@ fun PostScreen(state: PostUiState, onType: (ItemType) -> Unit, onTitle: (String)
                     TypeBadge(form.type, com.findit.campus.model.ItemStatus.OPEN)
                     Text(form.title.trim(), style = MaterialTheme.typography.titleLarge)
                     Text("${form.category} · ${form.zoneName.trim()}", style = MaterialTheme.typography.bodyMedium)
-                    Text(formatFull(form.whenMillis), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (form.whenMillis <= 0L) "Today" else formatDate(form.whenMillis), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Text(form.description.trim())
                 } }
-                item { TrustNote(if (form.privateDetail.isBlank()) "Students can reach you through private messages." else "Your unique detail stays private. It won't appear on the board.") }
+                item { TrustNote("Students can reach you through private messages. Evidence is checked privately before handover.") }
                 item { Button({ reviewOpen = false; onSave(false) }, Modifier.fillMaxWidth().heightIn(min = 52.dp), enabled = !state.saving && !state.reading) { Text(if (lost) "Post lost report" else "Post found item") } }
                 item { TextButton({ reviewOpen = false }, Modifier.fillMaxWidth().heightIn(min = 48.dp)) { Text("Keep editing") } }
             }
         }
     }
     }
-    (state.message ?: photoError)?.let { message -> AlertDialog(onDismissRequest = { onConsumeMessage(); photoError = null }, title = { Text("Your report") }, text = { Text(message) },
-        confirmButton = { TextButton({ onConsumeMessage(); photoError = null }) { Text("Got it") } }) }
+    LaunchedEffect(state.message) {
+        state.message?.let { feedback(it); onConsumeMessage() }
+    }
+    LaunchedEffect(photoError) {
+        photoError?.let { feedback(it); photoError = null }
+    }
     state.duplicate?.let { duplicate ->
         AlertDialog(onDismissRequest = onDismissDuplicate, title = { Text("A possible match is nearby") },
             text = { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -149,7 +171,7 @@ fun PostScreen(state: PostUiState, onType: (ItemType) -> Unit, onTitle: (String)
         }
     }
     if (dateOpen) {
-        val picker = rememberDatePickerState(initialSelectedDateMillis = form.whenMillis)
+        val picker = rememberDatePickerState(initialSelectedDateMillis = form.whenMillis.takeIf { it > 0L } ?: System.currentTimeMillis())
         DatePickerDialog(onDismissRequest = { dateOpen = false }, confirmButton = { TextButton({ picker.selectedDateMillis?.let { onWhen(datePickerMillisToLocal(it)) }; dateOpen = false }) { Text("Set date") } },
             dismissButton = { TextButton({ dateOpen = false }) { Text("Cancel") } }) { DatePicker(picker) }
     }

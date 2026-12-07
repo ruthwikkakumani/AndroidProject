@@ -140,7 +140,7 @@ class PostViewModel(
             _uiState.update { it.copy(reading = true) }
             try {
                 val bitmap = graph.photos.loadDisplay(path, 1600) ?: error("Photo unavailable.")
-                val text = try { graph.scanner.read(bitmap) } finally { bitmap.recycle() }
+                val text = graph.scanner.read(bitmap)
                 edit { it.copy(scannedText = text.take(500),
                     title = it.title.ifBlank { text.lineSequence().firstOrNull().orEmpty().take(60) }) }
                 _uiState.update { it.copy(message = if (text.isBlank()) "No readable text found. Try a closer photo of the label." else "Writing recognized. Review it before posting.") }

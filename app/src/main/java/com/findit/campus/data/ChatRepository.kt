@@ -77,10 +77,8 @@ class ChatRepository(
         } else {
             val reference = photos.loadDisplay(referencePath, 640)
             val proof = photos.loadDisplay(proofPath, 640)
-            try {
-                if (reference == null || proof == null) ImageVerdict(false, 0, "A photo could not be read. Please retry or check private details.")
-                else checker.compare(reference, proof)
-            } finally { reference?.recycle(); proof?.recycle() }
+            if (reference == null || proof == null) ImageVerdict(false, 0, "A photo could not be read. Please retry or check private details.")
+            else checker.compare(reference, proof)
         }
         send(threadId, senderId, "AI photo evidence: ${verdict.explanation}", proofPath)
         // Neither ML confidence nor a photo upload silently confirms either person's ownership check.

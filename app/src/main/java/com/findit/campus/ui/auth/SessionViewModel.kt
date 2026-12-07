@@ -71,17 +71,17 @@ class SessionViewModel(app: Application) : AndroidViewModel(app) {
         password: String,
         confirm: String,
         campus: String,
-        onResult: (String?) -> Unit,
+        onResult: (String?, Boolean) -> Unit,
     ) {
         if (busy.value) return
         viewModelScope.launch {
             busy.value = true
             try { when (val result = accounts.register(name, email, password, confirm, campus)) {
-                is AuthResult.Created -> onResult(null)
-                is AuthResult.SignedIn -> onResult(null)
-                is AuthResult.Rejected -> onResult(result.message)
+                is AuthResult.Created -> onResult(null, false)
+                is AuthResult.SignedIn -> onResult(null, true)
+                is AuthResult.Rejected -> onResult(result.message, false)
             } } catch (cancelled: CancellationException) { throw cancelled }
-            catch (error: Exception) { onResult("Account could not be saved. Please try again.") }
+            catch (error: Exception) { onResult("Account could not be saved. Please try again.", false) }
             finally { busy.value = false }
         }
     }

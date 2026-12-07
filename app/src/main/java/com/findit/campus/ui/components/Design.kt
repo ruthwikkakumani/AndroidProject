@@ -2,8 +2,10 @@ package com.findit.campus.ui.components
 
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,6 +18,10 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -26,6 +32,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.findit.campus.R
+import com.findit.campus.ui.theme.FindItPalette
 
 @Composable
 fun BrandMark(modifier: Modifier = Modifier, contentDescription: String? = null) {
@@ -40,6 +47,35 @@ fun Brand(modifier: Modifier = Modifier, subtitle: String = "Campus lost & found
             Text("FindIt", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
             Text(subtitle, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
+    }
+}
+
+@Composable
+fun HeroBanner(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val palette = FindItPalette.colors
+    Box(
+        modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.extraLarge)
+            .background(Brush.linearGradient(listOf(palette.heroStart, palette.heroEnd))),
+    ) {
+        Canvas(Modifier.matchParentSize()) {
+            val center = Offset(size.width * 1.04f, size.height * .16f)
+            repeat(3) { index ->
+                drawCircle(
+                    color = palette.onHero.copy(alpha = .055f),
+                    radius = size.width * (.26f + index * .14f),
+                    center = center,
+                    style = Stroke(1.dp.toPx()),
+                )
+            }
+            drawCircle(
+                color = palette.onHero.copy(alpha = .06f),
+                radius = size.minDimension * .12f,
+                center = Offset(size.width * .08f, size.height * .92f),
+            )
+        }
+        Column(Modifier.padding(22.dp), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
     }
 }
 

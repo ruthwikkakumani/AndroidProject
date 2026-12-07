@@ -37,7 +37,8 @@ import kotlin.math.roundToInt
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ScanScreen(state: ScanUiState, onText: (String) -> Unit, onPhoto: (Bitmap) -> Unit,
-    onOpen: (Long) -> Unit, onUseText: (String) -> Unit, modifier: Modifier = Modifier) {
+    onOpen: (Long) -> Unit, onUseText: (String) -> Unit, modifier: Modifier = Modifier,
+    onUseFound: (String) -> Unit = onUseText) {
     var photoError by remember { mutableStateOf<String?>(null) }
     var showHelp by rememberSaveable { mutableStateOf(false) }
     val feedback = LocalFeedback.current
@@ -136,9 +137,13 @@ fun ScanScreen(state: ScanUiState, onText: (String) -> Unit, onPhoto: (Bitmap) -
                         leadingIcon = { Icon(Icons.Outlined.Search, null) })
                     Text("Edit the writing or choose an item clue above. Keep private ID numbers out of public reports.",
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Button({ onUseText(state.text) }, Modifier.fillMaxWidth().heightIn(min = 50.dp),
+                    Button({ onUseFound(state.text) }, Modifier.fillMaxWidth().heightIn(min = 50.dp),
                         enabled = state.text.isNotBlank() && !state.busy) {
                         Icon(Icons.Outlined.PostAdd, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp))
+                        Text("Post as found")
+                    }
+                    OutlinedButton({ onUseText(state.text) }, Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                        enabled = state.text.isNotBlank() && !state.busy) {
                         Text("Use in a lost report")
                     }
                 }

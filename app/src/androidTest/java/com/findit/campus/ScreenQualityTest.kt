@@ -111,14 +111,14 @@ class ScreenQualityTest {
         rule.runOnIdle { assertTrue(postFound) }
     }
 
-    @Test fun accountCreationLeadsToLoginBeforeDashboard() {
+    @Test fun accountCreationCanContinueDirectly() {
         var mode by mutableStateOf(0)
         var credentials: List<String>? = null
         rule.setContent { FindItTheme { Surface(Modifier.fillMaxSize()) {
             when (mode) {
                 0 -> WelcomeScreen({ mode = 1 }, { mode = 2 })
                 1 -> RegisterScreen({}, { name, email, password, confirm, campus ->
-                    credentials = listOf(name, email, password, confirm, campus); mode = 2
+                    credentials = listOf(name, email, password, confirm, campus); mode = 3
                 }, { mode = 2 }, error = null)
                 2 -> LoginScreen({}, { _, _ -> mode = 3 }, {}, {}, error = null,
                     notice = "Account created. Log in to open your dashboard.")
@@ -132,12 +132,7 @@ class ScreenQualityTest {
             "register_password" to "samplepass8", "register_confirm" to "samplepass8", "register_campus" to "Test Campus")
             .forEach { (tag, value) -> rule.onNodeWithTag(tag).performScrollTo().performTextInput(value) }
         rule.onNodeWithTag("register_submit").performScrollTo().performClick()
-        rule.runOnIdle { assertEquals("Test Campus", credentials?.last()); assertEquals(2, mode) }
-        rule.onNodeWithTag("login_submit").assertExists()
-        capture("login")
-        rule.onNodeWithTag("login_email").performScrollTo().performTextInput("student@example.com")
-        rule.onNodeWithTag("login_password").performScrollTo().performTextInput("samplepass8")
-        rule.onNodeWithTag("login_submit").performScrollTo().performClick()
+        rule.runOnIdle { assertEquals("Test Campus", credentials?.last()); assertEquals(3, mode) }
         rule.onNodeWithText("Dashboard opened").assertExists()
     }
 

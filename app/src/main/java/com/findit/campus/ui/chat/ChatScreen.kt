@@ -128,7 +128,7 @@ fun ChatContent(state: ChatUiState, model: ChatActions, onBack: () -> Unit, modi
                     if (state.sharingLocation) TextButton(model.stopSharing) { Text("Stop") }
                 }
             }
-            state.syncNote?.let { Notice(it, error = true) }
+            state.syncNote?.let { OfflineBanner(it, Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) }
             if (state.loading || state.busy) LinearProgressIndicator(Modifier.fillMaxWidth())
             LazyColumn(state = listState, modifier = Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item {
@@ -139,13 +139,8 @@ fun ChatContent(state: ChatUiState, model: ChatActions, onBack: () -> Unit, modi
                     onLocation = { meetingMapOpen = true }, now = now,
                     modifier = Modifier.animateItem(fadeInSpec = tween(220), placementSpec = tween(280), fadeOutSpec = tween(160))) }
             }
-            state.thread?.let { t ->
-                val checked = t.ownerChecked && t.guestChecked
-                val returned = t.ownerReturned && t.guestReturned
-                TextButton({ checkOpen = true }, Modifier.fillMaxWidth()) {
-                    Icon(if (returned) Icons.Outlined.CheckCircle else Icons.Outlined.VerifiedUser, null, Modifier.size(18.dp)); Spacer(Modifier.width(8.dp))
-                    Text(if (returned) "Returned to its owner" else if (checked) "Both checks complete · Arrange handover" else "Verify together before returning")
-                }
+            state.thread?.let { thread ->
+                VerificationStatusCard(state, thread) { checkOpen = true }
             }
         }
     }
@@ -183,6 +178,51 @@ fun ChatContent(state: ChatUiState, model: ChatActions, onBack: () -> Unit, modi
                 else "Confirm only after you have physically given or received the item. The other student must confirm too.") },
             confirmButton = { TextButton({ confirm = null; checkOpen = false; if (kind == "check") model.confirmSide() else model.confirmReturn() }) { Text("Confirm") } },
             dismissButton = { TextButton({ confirm = null }) { Text("Keep checking") } })
+    }
+}
+
+
+@Composable
+private fun VerificationStatusCard(state: ChatUiState, thread: ThreadEntity, onClick: () -> Unit) {
+    val mineOwner = state.viewerId == thread.ownerId
+    val mineChecked = if (mineOwner) thread.ownerChecked else thread.guestChecked
+    val peerChecked = if (mineOwner) thread.guestChecked else thread.ownerChecked
+    val mineReturned = if (mineOwner) thread.ownerReturned else thread.guestReturned
+    val returned = thread.ownerReturned && thread.guestReturned
+    val checked = thread.ownerChecked && thread.guestChecked
+    val title = when {
+        returned -> "Returned to its owner"
+        checked -> "Ready for handover"
+        mineChecked || peerChecked -> "Verification in progress"
+        else -> "Verify before returning"
+    }
+    val subtitle = when {
+        returned -> "Both students confirmed the handover"
+        checked && mineReturned -> "You confirmed handover · waiting for ${state.personName}"
+        checked -> "Meet in a public campus place, then both confirm"
+        mineChecked -> "You verified · waiting for ${state.personName}"
+        peerChecked -> "${state.personName} verified · your check is next"
+        else -> "Review photo evidence and owner-only details"
+    }
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 8.dp),
+        shape = MaterialTheme.shapes.large,
+        color = if (returned) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = .55f)),
+    ) {
+        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Icon(
+                if (returned) Icons.Outlined.CheckCircle else if (checked) Icons.Outlined.Handshake else Icons.Outlined.VerifiedUser,
+                contentDescription = null,
+                tint = if (returned || checked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, style = MaterialTheme.typography.titleSmall)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Icon(Icons.Outlined.ChevronRight, contentDescription = "Open verification")
+        }
     }
 }
 

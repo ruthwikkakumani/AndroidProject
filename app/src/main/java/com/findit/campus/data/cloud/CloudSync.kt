@@ -62,6 +62,13 @@ class CloudSync(private val cloud: CloudServices, private val db: FindItDatabase
                 launch {
                     watch(store.collection("messages").whereArrayContains("participantUids", uid)) { importMessage(it) }
                 }
+                launch {
+                    delay(12_000)
+                    val current = state.value
+                    if (!current.connected && current.error == null) {
+                        state.value = SyncState(true, false, "Campus services are offline right now. Your saved reports remain on this device and will sync when the connection returns.")
+                    }
+                }
                 db.syncDao().observePending(uid).collect {
                     // Room may buffer an older snapshot while an upload is in progress.
                     var retry = db.syncDao().pending(uid)

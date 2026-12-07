@@ -25,6 +25,11 @@ fun formatFull(epochMillis: Long): String =
         .atZone(ZoneId.systemDefault())
         .format(DateTimeFormatter.ofPattern("EEE, d MMM · h:mm a"))
 
+fun formatDate(epochMillis: Long): String =
+    Instant.ofEpochMilli(epochMillis)
+        .atZone(ZoneId.systemDefault())
+        .format(DateTimeFormatter.ofPattern("EEE, d MMM"))
+
 fun Item.shareText(): String = buildString {
     append(if (type == ItemType.LOST) "Lost" else "Found")
     append(": ")
